@@ -18,7 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import type { YogaClass } from '@/lib/entities';
-import { useUser, useFirestore, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { useFirestore, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 
@@ -27,6 +27,9 @@ interface ClassFormProps {
   setIsOpen: (isOpen: boolean) => void;
   yogaClass?: YogaClass;
 }
+
+// Hardcoded teacher ID since login is disabled
+const TEACHER_ID = 'g33uCjDy1CaHqgAmmQ2T3u1LpM72';
 
 const classFormSchema = z.object({
   title: z.string().min(3, "O título deve ter pelo menos 3 caracteres."),
@@ -40,7 +43,6 @@ const classFormSchema = z.object({
 type ClassFormData = z.infer<typeof classFormSchema>;
 
 export function ClassForm({ isOpen, setIsOpen, yogaClass }: ClassFormProps) {
-  const { user } = useUser();
   const firestore = useFirestore();
   const form = useForm<ClassFormData>({
     resolver: zodResolver(classFormSchema),
@@ -72,15 +74,15 @@ export function ClassForm({ isOpen, setIsOpen, yogaClass }: ClassFormProps) {
   }, [yogaClass, form]);
 
   const onSubmit = (data: ClassFormData) => {
-    if (!user || !firestore) return;
+    if (!firestore) return;
 
-    const collectionRef = collection(firestore, 'teacherProfiles', user.uid, 'yogaClasses');
+    const collectionRef = collection(firestore, 'teacherProfiles', TEACHER_ID, 'yogaClasses');
 
     if (yogaClass) {
       const docRef = doc(collectionRef, yogaClass.id);
       updateDocumentNonBlocking(docRef, data);
     } else {
-      addDocumentNonBlocking(collectionRef, { ...data, teacherProfileId: user.uid });
+      addDocumentNonBlocking(collectionRef, { ...data, teacherProfileId: TEACHER_ID });
     }
     setIsOpen(false);
   };

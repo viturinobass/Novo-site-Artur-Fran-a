@@ -2,25 +2,16 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Logo } from '@/components/icons/logo';
-import { Edit, Menu, X } from 'lucide-react';
-import { useUser } from '@/firebase';
-import { useEditMode } from '@/context/EditModeProvider';
+import { Menu } from 'lucide-react';
 
 export function Header() {
   const [isMenuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
-  const { user } = useUser();
-  const { isEditing, toggleEditMode } = useEditMode();
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
 
   const navLinks = [
     { href: '/', label: 'Início' },
@@ -31,7 +22,11 @@ export function Header() {
   ];
 
   const NavLink = ({ href, label }: { href: string; label: string }) => {
-    const isActive = pathname === href;
+    // Special handling for hash links on the home page
+    const isActive = href.startsWith('/#') 
+      ? false 
+      : pathname === href;
+
     return (
       <Link
         href={href}
@@ -97,12 +92,6 @@ export function Header() {
                 <Button asChild size="sm">
                 <Link href="/dashboard">Painel</Link>
                 </Button>
-            )}
-            {isClient && user && !pathname.startsWith('/dashboard') && (
-               <Button variant={isEditing ? 'default' : 'outline'} size="sm" onClick={toggleEditMode}>
-                {isEditing ? <X className="mr-2 h-4 w-4" /> : <Edit className="mr-2 h-4 w-4" />}
-                {isEditing ? 'Sair da Edição' : 'Editar Site'}
-              </Button>
             )}
           </div>
         </div>

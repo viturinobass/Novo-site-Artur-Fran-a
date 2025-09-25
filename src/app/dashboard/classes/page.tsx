@@ -29,14 +29,16 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, Loader2, MoreHorizontal, Trash2, Edit } from 'lucide-react';
-import { useCollection, useUser, useFirestore, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
 import type { YogaClass } from '@/lib/entities';
 import { collection, doc } from 'firebase/firestore';
 import { ClassForm } from './class-form';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
+// Hardcoded teacher ID since login is disabled
+const TEACHER_ID = 'g33uCjDy1CaHqgAmmQ2T3u1LpM72';
+
 export default function ClassesPage() {
-  const { user } = useUser();
   const firestore = useFirestore();
 
   const [isFormOpen, setFormOpen] = useState(false);
@@ -45,9 +47,9 @@ export default function ClassesPage() {
   const [classToDelete, setClassToDelete] = useState<YogaClass | null>(null);
 
   const yogaClassesQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return collection(firestore, 'teacherProfiles', user.uid, 'yogaClasses');
-  }, [firestore, user]);
+    if (!firestore) return null;
+    return collection(firestore, 'teacherProfiles', TEACHER_ID, 'yogaClasses');
+  }, [firestore]);
 
   const { data: classes, isLoading } = useCollection<YogaClass>(yogaClassesQuery);
 
@@ -67,8 +69,8 @@ export default function ClassesPage() {
   };
 
   const handleDeleteConfirm = () => {
-    if (classToDelete && user && firestore) {
-      const docRef = doc(firestore, 'teacherProfiles', user.uid, 'yogaClasses', classToDelete.id);
+    if (classToDelete && firestore) {
+      const docRef = doc(firestore, 'teacherProfiles', TEACHER_ID, 'yogaClasses', classToDelete.id);
       deleteDocumentNonBlocking(docRef);
     }
     setDeleteDialogOpen(false);

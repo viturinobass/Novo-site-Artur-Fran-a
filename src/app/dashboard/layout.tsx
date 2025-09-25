@@ -1,7 +1,7 @@
 'use client';
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   SidebarProvider,
   Sidebar,
@@ -14,20 +14,16 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Logo } from "@/components/icons/logo";
-import { useAuth, useUser } from "@/firebase";
 import {
   LayoutDashboard,
   LogOut,
   Settings,
   Sparkles,
   Video,
-  Loader2,
   FileText,
   Book,
   Home,
 } from "lucide-react";
-import { signOut } from "firebase/auth";
-import { useEffect } from "react";
 
 export default function DashboardLayout({
   children,
@@ -35,15 +31,6 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const auth = useAuth();
-  const { user, isUserLoading } = useUser();
-
-  const handleLogout = async () => {
-    if (!auth) return;
-    await signOut(auth);
-    router.push('/');
-  };
 
   const menuItems = [
     {
@@ -111,7 +98,7 @@ export default function DashboardLayout({
           <SidebarFooter>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton onClick={handleLogout} tooltip={{ children: "Sair" }}>
+                <SidebarMenuButton tooltip={{ children: "Sair" }}>
                   <LogOut />
                   <span>Sair</span>
                 </SidebarMenuButton>
@@ -122,10 +109,6 @@ export default function DashboardLayout({
         <main className="flex-1 p-4 md:p-8 overflow-auto">
           <div className="md:hidden mb-4 flex justify-between items-center">
             <SidebarTrigger/>
-            {user && <p className="text-sm text-muted-foreground">{user.email}</p>}
-          </div>
-          <div className="hidden md:flex justify-end items-center mb-4">
-             {user && <p className="text-sm text-muted-foreground">Logado como: {user.email}</p>}
           </div>
           {children}
         </main>

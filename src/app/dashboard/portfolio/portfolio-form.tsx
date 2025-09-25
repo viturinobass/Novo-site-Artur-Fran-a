@@ -18,7 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import type { PortfolioItem } from '@/lib/entities';
-import { useUser, useFirestore, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { useFirestore, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 
@@ -27,6 +27,10 @@ interface PortfolioFormProps {
   setIsOpen: (isOpen: boolean) => void;
   portfolioItem?: PortfolioItem;
 }
+
+// Hardcoded teacher ID since login is disabled
+const TEACHER_ID = 'g33uCjDy1CaHqgAmmQ2T3u1LpM72';
+
 
 const portfolioFormSchema = z.object({
   title: z.string().min(3, "O título deve ter pelo menos 3 caracteres."),
@@ -38,7 +42,6 @@ const portfolioFormSchema = z.object({
 type PortfolioFormData = z.infer<typeof portfolioFormSchema>;
 
 export function PortfolioForm({ isOpen, setIsOpen, portfolioItem }: PortfolioFormProps) {
-  const { user } = useUser();
   const firestore = useFirestore();
   const form = useForm<PortfolioFormData>({
     resolver: zodResolver(portfolioFormSchema),
@@ -66,15 +69,15 @@ export function PortfolioForm({ isOpen, setIsOpen, portfolioItem }: PortfolioFor
   }, [portfolioItem, form]);
 
   const onSubmit = (data: PortfolioFormData) => {
-    if (!user || !firestore) return;
+    if (!firestore) return;
 
-    const collectionRef = collection(firestore, 'teacherProfiles', user.uid, 'portfolioItems');
+    const collectionRef = collection(firestore, 'teacherProfiles', TEACHER_ID, 'portfolioItems');
 
     if (portfolioItem) {
       const docRef = doc(collectionRef, portfolioItem.id);
       updateDocumentNonBlocking(docRef, data);
     } else {
-      addDocumentNonBlocking(collectionRef, { ...data, teacherProfileId: user.uid });
+      addDocumentNonBlocking(collectionRef, { ...data, teacherProfileId: TEACHER_ID });
     }
     setIsOpen(false);
   };

@@ -29,15 +29,17 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, Loader2, MoreHorizontal, Trash2, Edit } from 'lucide-react';
-import { useCollection, useUser, useFirestore, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
 import type { ContentArticle } from '@/lib/entities';
 import { collection, doc } from 'firebase/firestore';
 import { format } from 'date-fns';
 import { ArticleForm } from './article-form';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
+// Hardcoded teacher ID since login is disabled
+const TEACHER_ID = 'g33uCjDy1CaHqgAmmQ2T3u1LpM72';
+
 export default function ArticlesPage() {
-  const { user } = useUser();
   const firestore = useFirestore();
 
   const [isFormOpen, setFormOpen] = useState(false);
@@ -46,9 +48,9 @@ export default function ArticlesPage() {
   const [articleToDelete, setArticleToDelete] = useState<ContentArticle | null>(null);
 
   const articlesQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return collection(firestore, 'teacherProfiles', user.uid, 'contentArticles');
-  }, [firestore, user]);
+    if (!firestore) return null;
+    return collection(firestore, 'teacherProfiles', TEACHER_ID, 'contentArticles');
+  }, [firestore]);
 
   const { data: articles, isLoading } = useCollection<ContentArticle>(articlesQuery);
 
@@ -68,8 +70,8 @@ export default function ArticlesPage() {
   };
 
   const handleDeleteConfirm = () => {
-    if (articleToDelete && user && firestore) {
-      const docRef = doc(firestore, 'teacherProfiles', user.uid, 'contentArticles', articleToDelete.id);
+    if (articleToDelete && firestore) {
+      const docRef = doc(firestore, 'teacherProfiles', TEACHER_ID, 'contentArticles', articleToDelete.id);
       deleteDocumentNonBlocking(docRef);
     }
     setDeleteDialogOpen(false);

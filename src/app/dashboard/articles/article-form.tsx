@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import type { ContentArticle } from '@/lib/entities';
-import { useUser, useFirestore, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { useFirestore, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 
@@ -26,6 +26,9 @@ interface ArticleFormProps {
   setIsOpen: (isOpen: boolean) => void;
   article?: ContentArticle;
 }
+
+// Hardcoded teacher ID since login is disabled
+const TEACHER_ID = 'g33uCjDy1CaHqgAmmQ2T3u1LpM72';
 
 const articleFormSchema = z.object({
   title: z.string().min(3, "O título deve ter pelo menos 3 caracteres."),
@@ -36,7 +39,6 @@ const articleFormSchema = z.object({
 type ArticleFormData = z.infer<typeof articleFormSchema>;
 
 export function ArticleForm({ isOpen, setIsOpen, article }: ArticleFormProps) {
-  const { user } = useUser();
   const firestore = useFirestore();
   const form = useForm<ArticleFormData>({
     resolver: zodResolver(articleFormSchema),
@@ -65,9 +67,9 @@ export function ArticleForm({ isOpen, setIsOpen, article }: ArticleFormProps) {
   }, [article, form]);
 
   const onSubmit = (data: ArticleFormData) => {
-    if (!user || !firestore) return;
+    if (!firestore) return;
 
-    const collectionRef = collection(firestore, 'teacherProfiles', user.uid, 'contentArticles');
+    const collectionRef = collection(firestore, 'teacherProfiles', TEACHER_ID, 'contentArticles');
     
     const processedData = {
         ...data,
@@ -81,7 +83,7 @@ export function ArticleForm({ isOpen, setIsOpen, article }: ArticleFormProps) {
       addDocumentNonBlocking(collectionRef, {
         ...processedData,
         publicationDate: new Date().toISOString(), // Set publication date on creation
-        teacherProfileId: user.uid,
+        teacherProfileId: TEACHER_ID,
       });
     }
     setIsOpen(false);

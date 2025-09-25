@@ -11,10 +11,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
-import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { setDoc } from 'firebase/firestore';
 import { Loader2, Trash2, PlusCircle } from 'lucide-react';
 import type { HomePage } from '@/lib/entities';
 import { useToast } from '@/hooks/use-toast';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const benefitSchema = z.object({
   icon: z.string().min(1, "Ícone é obrigatório."),
@@ -78,14 +80,30 @@ export default function HomePageEditor() {
     }
   }, [homePageData, form]);
 
-  const onSubmit: SubmitHandler<HomePageFormData> = (data) => {
+  const onSubmit: SubmitHandler<HomePageFormData> = async (data) => {
     if (!homePageDocRef) return;
+    try {
+      await setDoc(homePageDocRef, data, { merge: true });
+      toast({
+        title: "Sucesso!",
+        description: "A página inicial foi atualizada.",
+      });
+    } catch (error) {
+      console.error("Failed to update home page:", error);
+      const permissionError = new FirestorePermissionError({
+          path: homePageDocRef.path,
+          operation: 'write',
+          requestResourceData: data,
+        });
 
-    setDocumentNonBlocking(homePageDocRef, data, { merge: true });
-    toast({
-      title: "Sucesso!",
-      description: "A página inicial foi atualizada.",
-    });
+      errorEmitter.emit('permission-error', permissionError);
+      
+      toast({
+        variant: 'destructive',
+        title: "Erro ao Salvar",
+        description: "Você não tem permissão para editar a página inicial. Contate o suporte se você acredita que isso é um erro.",
+      });
+    }
   };
 
   if (isLoadingData) {
@@ -262,3 +280,5 @@ export default function HomePageEditor() {
     </Form>
   );
 }
+
+    

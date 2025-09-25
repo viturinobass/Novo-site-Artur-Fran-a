@@ -271,11 +271,22 @@
           "items": {
             "type": "object",
             "properties": {
-              "title": { "type": "string" },
-              "description": { "type": "string" },
-              "icon": { "type": "string", "description": "Lucide icon name (e.g., 'Wind')" }
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string",
+                "description": "Lucide icon name (e.g., 'Wind')"
+              }
             },
-            "required": ["title", "description", "icon"]
+            "required": [
+              "title",
+              "description",
+              "icon"
+            ]
           }
         },
         "testimonials": {
@@ -284,11 +295,21 @@
           "items": {
             "type": "object",
             "properties": {
-              "name": { "type": "string" },
-              "text": { "type": "string" },
-              "avatar": { "type": "string", "format": "uri" }
+              "name": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "avatar": {
+                "type": "string",
+                "format": "uri"
+              }
             },
-            "required": ["name", "text"]
+            "required": [
+              "name",
+              "text"
+            ]
           }
         }
       },
@@ -445,3 +466,5 @@
     "reasoning": "This Firestore structure prioritizes authorization independence and simplifies security rules. Public content is separated into a `publicContent` collection, making it easy to apply global read rules while restricting writes to administrators. Teacher-specific content (portfolio, articles, classes) is nested under `teacherProfiles/{teacherProfileId}` to ensure clear ownership and simplify security rules, as access can be determined by the path. An `admins` collection stores UIDs of users with special privileges to edit public content. This separation between public and private data is a robust and scalable approach."
   }
 }
+
+    

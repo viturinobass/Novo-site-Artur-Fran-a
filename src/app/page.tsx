@@ -5,12 +5,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { ArrowRight, Heart, Video, Wind } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import HomePageContent from './home-page-content';
 
-const heroImage = PlaceHolderImages.find(p => p.id === "hero-yoga-pose");
 const aboutImage = PlaceHolderImages.find(p => p.id === "teacher-portrait");
 
 const classes = [

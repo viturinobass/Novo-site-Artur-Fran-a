@@ -1,0 +1,390 @@
+{
+  "entities": {
+    "TeacherProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "TeacherProfile",
+      "type": "object",
+      "description": "Represents the profile of a Yoga teacher, including their biography, certifications, and experience.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the TeacherProfile entity."
+        },
+        "biography": {
+          "type": "string",
+          "description": "Detailed biography of the yoga teacher."
+        },
+        "certifications": {
+          "type": "string",
+          "description": "List of certifications obtained by the yoga teacher."
+        },
+        "experience": {
+          "type": "string",
+          "description": "Description of the yoga teacher's experience."
+        },
+        "profileImageUrl": {
+          "type": "string",
+          "description": "URL of the profile image.",
+          "format": "uri"
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "Contact email address of the teacher.",
+          "format": "email"
+        },
+        "socialMediaLinks": {
+          "type": "array",
+          "description": "Links to the teacher's social media profiles.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "biography",
+        "certifications",
+        "experience"
+      ]
+    },
+    "PortfolioItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PortfolioItem",
+      "type": "object",
+      "description": "Represents an item in the teacher's portfolio, such as a photo or video.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PortfolioItem entity."
+        },
+        "teacherProfileId": {
+          "type": "string",
+          "description": "Reference to TeacherProfile. (Relationship: TeacherProfile 1:N PortfolioItem)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the portfolio item."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the portfolio item."
+        },
+        "mediaUrl": {
+          "type": "string",
+          "description": "URL of the media (image or video).",
+          "format": "uri"
+        },
+        "mediaType": {
+          "type": "string",
+          "description": "Type of media (e.g., 'image', 'video')."
+        }
+      },
+      "required": [
+        "id",
+        "teacherProfileId",
+        "title",
+        "mediaUrl",
+        "mediaType"
+      ]
+    },
+    "ContentArticle": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ContentArticle",
+      "type": "object",
+      "description": "Represents an informational article or resource on yoga practices and benefits.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ContentArticle entity."
+        },
+        "teacherProfileId": {
+          "type": "string",
+          "description": "Reference to TeacherProfile. (Relationship: TeacherProfile 1:N ContentArticle)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the article."
+        },
+        "content": {
+          "type": "string",
+          "description": "The main content of the article (HTML or Markdown)."
+        },
+        "publicationDate": {
+          "type": "string",
+          "description": "Date the article was published.",
+          "format": "date-time"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Tags associated with the article.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "teacherProfileId",
+        "title",
+        "content",
+        "publicationDate"
+      ]
+    },
+    "YogaClass": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "YogaClass",
+      "type": "object",
+      "description": "Represents a yoga class, either recorded or live.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the YogaClass entity."
+        },
+        "teacherProfileId": {
+          "type": "string",
+          "description": "Reference to TeacherProfile. (Relationship: TeacherProfile 1:N YogaClass)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the yoga class."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the class."
+        },
+        "classType": {
+          "type": "string",
+          "description": "Type of class (e.g., 'recorded', 'live')."
+        },
+        "duration": {
+          "type": "number",
+          "description": "Duration of the class in minutes."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the class."
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "URL of the recorded class video (if applicable).",
+          "format": "uri"
+        },
+        "schedule": {
+          "type": "string",
+          "description": "Schedule of the live class (if applicable).",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "teacherProfileId",
+        "title",
+        "description",
+        "classType",
+        "duration",
+        "price"
+      ]
+    },
+    "Student": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Student",
+      "type": "object",
+      "description": "Represents a student who has registered on the platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Student entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the student."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the student.",
+          "format": "email"
+        },
+        "registeredClasses": {
+          "type": "array",
+          "description": "List of YogaClass identifiers the student has registered for. (Relationship: Student N:N YogaClass)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the system, could be a teacher or a student. (Authentication context)",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "Username for login purposes."
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the user (e.g., 'teacher', 'student', 'admin')."
+        },
+        "teacherProfileId": {
+          "type": "string",
+          "description": "Reference to TeacherProfile, if the user is a teacher."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to Student, if the user is a student."
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "role"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "teacherProfiles/{teacherProfileId}",
+        "definition": {
+          "entityName": "TeacherProfile",
+          "schema": {
+            "$ref": "#/backend/entities/TeacherProfile"
+          },
+          "description": "Stores teacher profile information. Serves as the parent document for all teacher-owned content. Includes denormalized 'teacherProfileId' in child collections for authorization independence.",
+          "params": [
+            {
+              "name": "teacherProfileId",
+              "description": "The unique ID of the teacher's profile."
+            }
+          ]
+        }
+      },
+      {
+        "path": "teacherProfiles/{teacherProfileId}/portfolioItems/{portfolioItemId}",
+        "definition": {
+          "entityName": "PortfolioItem",
+          "schema": {
+            "$ref": "#/backend/entities/PortfolioItem"
+          },
+          "description": "Stores portfolio items (photos, videos) for a specific teacher.  The 'teacherProfileId' is implicitly defined by the path.",
+          "params": [
+            {
+              "name": "teacherProfileId",
+              "description": "The unique ID of the teacher's profile."
+            },
+            {
+              "name": "portfolioItemId",
+              "description": "The unique ID of the portfolio item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "teacherProfiles/{teacherProfileId}/contentArticles/{contentArticleId}",
+        "definition": {
+          "entityName": "ContentArticle",
+          "schema": {
+            "$ref": "#/backend/entities/ContentArticle"
+          },
+          "description": "Stores content articles written by a specific teacher. The 'teacherProfileId' is implicitly defined by the path.",
+          "params": [
+            {
+              "name": "teacherProfileId",
+              "description": "The unique ID of the teacher's profile."
+            },
+            {
+              "name": "contentArticleId",
+              "description": "The unique ID of the content article."
+            }
+          ]
+        }
+      },
+      {
+        "path": "teacherProfiles/{teacherProfileId}/yogaClasses/{yogaClassId}",
+        "definition": {
+          "entityName": "YogaClass",
+          "schema": {
+            "$ref": "#/backend/entities/YogaClass"
+          },
+          "description": "Stores yoga classes offered by a specific teacher.  The 'teacherProfileId' is implicitly defined by the path.",
+          "params": [
+            {
+              "name": "teacherProfileId",
+              "description": "The unique ID of the teacher's profile."
+            },
+            {
+              "name": "yogaClassId",
+              "description": "The unique ID of the yoga class."
+            }
+          ]
+        }
+      },
+      {
+        "path": "students/{studentId}",
+        "definition": {
+          "entityName": "Student",
+          "schema": {
+            "$ref": "#/backend/entities/Student"
+          },
+          "description": "Stores student profiles.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique ID of the student."
+            }
+          ]
+        }
+      },
+      {
+        "path": "users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user authentication and role information.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user (same as Firebase auth UID)."
+            }
+          ]
+        }
+      },
+      {
+        "path": "admins/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores UIDs of admin users. Existence of a document here grants admin privileges.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the admin user (same as Firebase auth UID)."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure prioritizes authorization independence and simplifies security rules for the Zenith Yoga platform, especially concerning the new teacher content editing panel.  We use structural segregation to isolate teacher-owned data. All content is stored under the teacher's profile to ensure clear ownership. Access to create, update, and delete is restricted to the teacher's user ID. This eliminates the need for complex `get()` calls in security rules, thus supporting atomic operations.  The TeacherProfile documents are stored in a top-level `teacherProfiles` collection. Portfolio items, content articles, and yoga classes are stored as subcollections under the teacher profile document. This structure inherently supports QAPs as list operations are scoped to a teacher's owned data.  An `admins` collection is added to store the UIDs of admin users. The existence of a document with the user's UID in this collection grants admin privileges to edit any content.\n\n**Authorization Independence:** Achieved by placing all editable content (PortfolioItem, ContentArticle, YogaClass) within the `teacherProfiles/{teacherProfileId}` hierarchy. Teacher ownership is implicit in the path. The `admins` collection allows bypassing teacher ownership restrictions, granting full access to the specified users.\n\n**QAPs Support:** The structure allows secure listing of resources.  For example, listing all `ContentArticle` instances is restricted to the articles owned by specific teachers, enforcing that teachers can only read their own content. Admin users can list any content."
+  }
+}

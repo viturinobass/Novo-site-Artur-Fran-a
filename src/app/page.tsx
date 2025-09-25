@@ -37,10 +37,14 @@ const classes = [
   },
 ];
 
+// NOTE: This is a placeholder teacher ID. In a real multi-tenant app,
+// this would be dynamically determined, for example, from the domain.
+const TEACHER_ID_FOR_HOMEPAGE = "g33uCjDy1CaHqgAmmQ2T3u1LpM72";
+
 export default function Home() {
   return (
     <div className="flex flex-col items-center">
-      <HomePageContent teacherId='g33uCjDy1CaHqgAmmQ2T3u1LpM72' />
+      <HomePageContent teacherId={TEACHER_ID_FOR_HOMEPAGE} />
 
       {/* About Section */}
       <section id="sobre" className="w-full py-16 lg:py-24">

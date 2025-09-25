@@ -43,7 +43,7 @@ export default function AdminPage() {
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    section: keyof HomePage | 'about',
+    section: keyof HomePage | 'about' | 'classes' | 'cta',
     index?: number,
     field?: string
   ) => {
@@ -54,10 +54,13 @@ export default function AdminPage() {
   
     if (section === 'about') {
       newContent.about = { ...newContent.about!, [name]: value };
+    } else if (section === 'classes') {
+      newContent.classes = { ...newContent.classes!, [name]: value };
+    } else if (section === 'cta') {
+        newContent.cta = { ...newContent.cta!, [name]: value };
     } else if (index !== undefined && field && (section === 'benefits' || section === 'testimonials' || section === 'featuredClasses')) {
         const sectionArray = newContent[section] as any[];
         if (sectionArray) {
-            // Create a new array for the state update
             const newSectionArray = [...sectionArray];
             newSectionArray[index] = { ...newSectionArray[index], [field]: value };
             (newContent as any)[section] = newSectionArray;
@@ -244,6 +247,31 @@ export default function AdminPage() {
         </Card>
 
         <Card>
+          <CardHeader><CardTitle>Seção Aulas (Título)</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+              <div>
+                  <Label htmlFor="classesTitle">Título</Label>
+                  <Input
+                      id="classesTitle"
+                      name="title"
+                      value={content.classes?.title || ''}
+                      onChange={(e) => handleInputChange(e, 'classes')}
+                  />
+              </div>
+              <div>
+                  <Label htmlFor="classesDescription">Descrição</Label>
+                  <Textarea
+                      id="classesDescription"
+                      name="description"
+                      value={content.classes?.description || ''}
+                      onChange={(e) => handleInputChange(e, 'classes')}
+                  />
+              </div>
+          </CardContent>
+        </Card>
+
+
+        <Card>
             <CardHeader><CardTitle>Aulas em Destaque</CardTitle></CardHeader>
             <CardContent className="space-y-6">
                 {content.featuredClasses?.map((cls, index) => {
@@ -295,9 +323,30 @@ export default function AdminPage() {
                 })}
             </CardContent>
         </Card>
+        <Card>
+            <CardHeader><CardTitle>Seção de Chamada para Ação (CTA)</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+                <div>
+                    <Label htmlFor="ctaTitle">Título</Label>
+                    <Input
+                        id="ctaTitle"
+                        name="title"
+                        value={content.cta?.title || ''}
+                        onChange={(e) => handleInputChange(e, 'cta')}
+                    />
+                </div>
+                <div>
+                    <Label htmlFor="ctaDescription">Descrição</Label>
+                    <Textarea
+                        id="ctaDescription"
+                        name="description"
+                        value={content.cta?.description || ''}
+                        onChange={(e) => handleInputChange(e, 'cta')}
+                    />
+                </div>
+            </CardContent>
+        </Card>
       </div>
     </div>
   );
 }
-
-    

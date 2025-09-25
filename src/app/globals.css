@@ -4,7 +4,6 @@
 
 @layer base {
   html {
-    @apply scroll-smooth;
   }
   :root {
     --background: 60 56% 95%; /* Light beige #F5F5DC */
@@ -110,4 +109,19 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline;
   }
+}
+
+@keyframes fade-in-up {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
 }

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useState, MouseEvent } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -21,16 +21,33 @@ export function Header() {
     { href: '/contact', label: 'Contato' },
   ];
 
+  const handleSmoothScroll = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (pathname === '/' && href.startsWith('/#')) {
+      e.preventDefault();
+      const targetId = href.replace('/#', '');
+      const targetElement = document.getElementById(targetId);
+      if (targetElement) {
+        window.scrollTo({
+          top: targetElement.offsetTop,
+          behavior: 'smooth',
+        });
+      }
+      setMenuOpen(false);
+    }
+  };
+
   const NavLink = ({ href, label }: { href: string; label: string }) => {
-    // Special handling for hash links on the home page
-    const isActive = href.startsWith('/#') 
-      ? false 
-      : pathname === href;
+    const isActive = !href.includes('#') && pathname === href;
 
     return (
       <Link
         href={href}
-        onClick={() => setMenuOpen(false)}
+        onClick={(e) => {
+          handleSmoothScroll(e, href);
+          if (!href.includes('#')) {
+            setMenuOpen(false);
+          }
+        }}
         className={cn(
           "transition-colors hover:text-primary-foreground text-sm font-medium",
           isActive ? "text-primary-foreground" : "text-muted-foreground"

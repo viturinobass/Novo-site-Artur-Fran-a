@@ -7,11 +7,15 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Logo } from '@/components/icons/logo';
-import { Menu, User } from 'lucide-react';
+import { Edit, Menu, User, X } from 'lucide-react';
+import { useUser } from '@/firebase';
+import { useEditMode } from '@/context/EditModeProvider';
 
 export function Header() {
   const [isMenuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { user } = useUser();
+  const { isEditing, toggleEditMode } = useEditMode();
 
   const navLinks = [
     { href: '/', label: 'Início' },
@@ -79,12 +83,20 @@ export function Header() {
                 <Logo />
             </Link>
           </div>
-          <Button asChild>
-            <Link href="/login">
-              <User className="mr-2 h-4 w-4" />
-              Área do Aluno
-            </Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            {user && (
+              <Button variant={isEditing ? 'default' : 'outline'} size="sm" onClick={toggleEditMode}>
+                {isEditing ? <X className="mr-2 h-4 w-4" /> : <Edit className="mr-2 h-4 w-4" />}
+                {isEditing ? 'Sair da Edição' : 'Editar Site'}
+              </Button>
+            )}
+            <Button asChild size="sm">
+              <Link href={user ? "/dashboard" : "/login"}>
+                <User className="mr-2 h-4 w-4" />
+                {user ? 'Painel' : 'Área do Aluno'}
+              </Link>
+            </Button>
+          </div>
         </div>
       </div>
     </header>

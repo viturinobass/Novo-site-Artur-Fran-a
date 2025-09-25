@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Loader2, Trash2, PlusCircle } from 'lucide-react';
@@ -37,14 +37,16 @@ const homePageFormSchema = z.object({
 
 type HomePageFormData = z.infer<typeof homePageFormSchema>;
 
+const DEFAULT_TEACHER_ID = "g33uCjDy1CaHqgAmmQ2T3u1LpM72";
+
 export default function HomePageEditor() {
-  const { user } = useUser();
   const firestore = useFirestore();
 
   const homePageDocRef = useMemoFirebase(() => {
-    if (!user || !firestore) return null;
-    return doc(firestore, 'teacherProfiles', user.uid, 'pages', 'home');
-  }, [user, firestore]);
+    if (!firestore) return null;
+    // Always edit the default teacher's home page content
+    return doc(firestore, 'teacherProfiles', DEFAULT_TEACHER_ID, 'pages', 'home');
+  }, [firestore]);
 
   const { data: homePageData, isLoading: isLoadingData } = useDoc<HomePage>(homePageDocRef);
 
@@ -83,7 +85,7 @@ export default function HomePageEditor() {
     
     const dataToSave = {
         ...data,
-        teacherProfileId: user?.uid, // Ensure owner reference is set
+        teacherProfileId: DEFAULT_TEACHER_ID, // Ensure owner reference is set
     };
 
     setDocumentNonBlocking(homePageDocRef, dataToSave, { merge: true });

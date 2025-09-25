@@ -1,232 +1,263 @@
 /**
- * @file Firestore Security Rules for Zenith Yoga Platform
- * @corePhilosophy This ruleset enforces a strict user-ownership model for teacher profiles and associated content.  Teachers can only manage content associated with their profiles. Admin users, identified by their presence in the `/admins` collection, can bypass these restrictions.
- * @dataStructure Data is organized hierarchically under `/teacherProfiles/{teacherProfileId}`. Subcollections include `/portfolioItems`, `/contentArticles`, `/yogaClasses`, and `/pages/home`.  Student profiles are stored in the `/students/{studentId}` collection. User authentication data is stored in `/users/{userId}`, and admin user IDs are stored in `/admins/{userId}`.
- * @keySecurityDecisions Teacher content is isolated under their respective profiles for secure and efficient access control.  Admin privileges are granted based on presence in the `/admins` collection. Listing of teacher-owned content is allowed only for the teacher themselves and admins. The `HomePage` document is a singleton under the teacher profile, and write access is restricted to the teacher or admins.
- * @denormalization For authorization, the 'teacherProfileId' is implicitly defined by the path for subcollections under 'teacherProfiles/{teacherProfileId}', avoiding the need for additional `get()` calls.
- * @structuralSegregation Teacher-owned content is segregated under the `teacherProfiles` collection, allowing for distinct security rules. Public access to teacher profile information is not explicitly granted, defaulting to requiring authentication.
+ * @file Firebase Security Rules for Zenith Yoga Platform
+ * @version Prototyping Mode - Data shape is not enforced; authorization is strict.
+ *
+ * @Core Philosophy:
+ *   This ruleset enforces a strict user-ownership model for teacher profiles and their associated content.
+ *   Administrative override is supported via an `admins` collection. All `write` requests are authenticated
+ *   and authorized. Data validation is relaxed in this prototyping phase, focusing on access control.
+ *
+ * @Data Structure:
+ *   - `/teacherProfiles/{teacherProfileId}`: Teacher profile documents.
+ *   - `/teacherProfiles/{teacherProfileId}/portfolioItems/{portfolioItemId}`: Portfolio items owned by a teacher.
+ *   - `/teacherProfiles/{teacherProfileId}/contentArticles/{contentArticleId}`: Content articles written by a teacher.
+ *   - `/teacherProfiles/{teacherProfileId}/yogaClasses/{yogaClassId}`: Yoga classes offered by a teacher.
+ *   - `/students/{studentId}`: Student profile documents.
+ *   - `/users/{userId}`: User authentication and role information.
+ *   - `/admins/{userId}`: Documents indicating admin privileges (existence grants admin rights).
+ *   - `/teacherProfiles/{teacherProfileId}/pages/home`: Singleton document for teacher-specific homepage content.
+ *
+ * @Key Security Decisions:
+ *   - Teacher's content is nested under their profile for ownership enforcement.
+ *   - Admin users can bypass teacher ownership restrictions.
+ *   - `list` operations are generally allowed for owners within their own data trees.
+ *   - Root-level collections like `students` and `users` are secured with owner-only access.
+ *
+ * @Denormalization for Authorization:
+ *   - The `teacherProfileId` is implicitly defined by the path for portfolio items, content articles, and yoga classes,
+ *     removing the need to duplicate this information in the document itself.
+ *
+ * @Structural Segregation:
+ *   - Teacher-owned content is segregated under the `/teacherProfiles/{teacherProfileId}` path, simplifying security rules.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows access to teacher profile information.
+     * @description Secures access to teacher profile documents.
      * @path /teacherProfiles/{teacherProfileId}
-     * @allow (get, list) Authenticated user to get any TeacherProfile.
-     * @allow (create, update, delete) Teacher creates, updates, or deletes their own TeacherProfile.
-     * @deny Mismatched user attempts to create, update, or delete another TeacherProfile.
-     * @principle Enforces document ownership for writes.
+     * @allow (create) User with matching UID can create their profile.
+     * @allow (get, list, update, delete) User with matching UID can access and manage their profile.
+     * @deny   (create) User with a different UID cannot create a profile for another user.
+     * @deny   (update, delete) Non-owners cannot modify or delete this profile.
+     * @principle Enforces document ownership; self-creation for new profiles.
      */
     match /teacherProfiles/{teacherProfileId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       function isOwner(teacherProfileId) {
-        return request.auth.uid == teacherProfileId;
+        return request.auth != null && request.auth.uid == teacherProfileId;
       }
 
-      function isAdmin() {
-        return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      function isExistingOwner(teacherProfileId) {
+        return isOwner(teacherProfileId) && resource != null;
       }
 
-      allow get: if isSignedIn();
-      allow list: if isSignedIn();
-
+      allow get: if true;
+      allow list: if true;
       allow create: if isOwner(teacherProfileId);
-      allow update: if isOwner(teacherProfileId) || isAdmin();
-      allow delete: if isOwner(teacherProfileId) || isAdmin();
+      allow update: if isExistingOwner(teacherProfileId);
+      allow delete: if isExistingOwner(teacherProfileId);
     }
 
     /**
-     * @description Manages portfolio items (photos, videos) for a specific teacher.
+     * @description Secures access to portfolio items for a specific teacher.
      * @path /teacherProfiles/{teacherProfileId}/portfolioItems/{portfolioItemId}
-     * @allow (get, list) Teacher or admin can get and list portfolio items.
-     * @allow (create) Teacher or admin creates a portfolio item under their profile.
-     * @allow (update, delete) Teacher or admin updates or deletes portfolio items under their profile.
-     * @deny Non-teacher attempts to create, update, or delete portfolio items.
-     * @principle Enforces document ownership and admin override.
+     * @allow (create) Teacher can create portfolio items under their profile.
+     * @allow (get, list, update, delete) Teacher can access and manage their portfolio items. Admin users can access any portfolio items.
+     * @deny   (create) Non-teachers cannot create portfolio items. Teachers cannot create portfolio items under other profiles.
+     * @deny   (update, delete) Non-owners and non-admins cannot modify or delete portfolio items.
+     * @principle Enforces document ownership through path; admin override.
      */
     match /teacherProfiles/{teacherProfileId}/portfolioItems/{portfolioItemId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       function isOwner(teacherProfileId) {
-        return request.auth.uid == teacherProfileId;
+        return request.auth != null && request.auth.uid == teacherProfileId;
       }
 
       function isAdmin() {
         return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
       }
 
-      allow get: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow list: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
+      function isExistingOwner(teacherProfileId) {
+        return isOwner(teacherProfileId) && resource != null;
+      }
 
-      allow create: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow update: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin() && resource != null);
-      allow delete: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin() && resource != null);
+      allow get: if true;
+      allow list: if isOwner(teacherProfileId) || isAdmin();
+      allow create: if isOwner(teacherProfileId) || isAdmin();
+      allow update: if isExistingOwner(teacherProfileId) || isAdmin();
+      allow delete: if isExistingOwner(teacherProfileId) || isAdmin();
     }
 
     /**
-     * @description Manages content articles written by a specific teacher.
+     * @description Secures access to content articles written by a specific teacher.
      * @path /teacherProfiles/{teacherProfileId}/contentArticles/{contentArticleId}
-     * @allow (get, list) Teacher or admin can get and list their content articles.
-     * @allow (create) Teacher or admin creates a content article under their profile.
-     * @allow (update, delete) Teacher or admin updates or deletes their content articles.
-     * @deny Non-teacher attempts to create, update, or delete content articles.
-     * @principle Enforces document ownership and admin override.
+     * @allow (create) Teacher can create content articles under their profile.
+     * @allow (get, list, update, delete) Teacher can access and manage their content articles. Admin users can access any content articles.
+     * @deny   (create) Non-teachers cannot create content articles. Teachers cannot create content articles under other profiles.
+     * @deny   (update, delete) Non-owners and non-admins cannot modify or delete content articles.
+     * @principle Enforces document ownership through path; admin override.
      */
     match /teacherProfiles/{teacherProfileId}/contentArticles/{contentArticleId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       function isOwner(teacherProfileId) {
-        return request.auth.uid == teacherProfileId;
+        return request.auth != null && request.auth.uid == teacherProfileId;
       }
 
       function isAdmin() {
         return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
       }
 
-      allow get: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow list: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
+      function isExistingOwner(teacherProfileId) {
+        return isOwner(teacherProfileId) && resource != null;
+      }
 
-      allow create: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow update: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin() && resource != null);
-      allow delete: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin() && resource != null);
+      allow get: if true;
+      allow list: if isOwner(teacherProfileId) || isAdmin();
+      allow create: if isOwner(teacherProfileId) || isAdmin();
+      allow update: if isExistingOwner(teacherProfileId) || isAdmin();
+      allow delete: if isExistingOwner(teacherProfileId) || isAdmin();
     }
 
     /**
-     * @description Manages yoga classes offered by a specific teacher.
+     * @description Secures access to yoga classes offered by a specific teacher.
      * @path /teacherProfiles/{teacherProfileId}/yogaClasses/{yogaClassId}
-     * @allow (get, list) Teacher or admin can get and list yoga classes.
-     * @allow (create) Teacher or admin creates a yoga class under their profile.
-     * @allow (update, delete) Teacher or admin updates or deletes their yoga classes.
-     * @deny Non-teacher attempts to create, update, or delete yoga classes.
-     * @principle Enforces document ownership and admin override.
+     * @allow (create) Teacher can create yoga classes under their profile.
+     * @allow (get, list, update, delete) Teacher can access and manage their yoga classes. Admin users can access any yoga classes.
+     * @deny   (create) Non-teachers cannot create yoga classes. Teachers cannot create yoga classes under other profiles.
+     * @deny   (update, delete) Non-owners and non-admins cannot modify or delete yoga classes.
+     * @principle Enforces document ownership through path; admin override.
      */
     match /teacherProfiles/{teacherProfileId}/yogaClasses/{yogaClassId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       function isOwner(teacherProfileId) {
-        return request.auth.uid == teacherProfileId;
+        return request.auth != null && request.auth.uid == teacherProfileId;
       }
 
       function isAdmin() {
         return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
       }
 
-      allow get: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow list: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
+      function isExistingOwner(teacherProfileId) {
+        return isOwner(teacherProfileId) && resource != null;
+      }
 
-      allow create: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow update: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin() && resource != null);
-      allow delete: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin() && resource != null);
+      allow get: if true;
+      allow list: if isOwner(teacherProfileId) || isAdmin();
+      allow create: if isOwner(teacherProfileId) || isAdmin();
+      allow update: if isExistingOwner(teacherProfileId) || isAdmin();
+      allow delete: if isExistingOwner(teacherProfileId) || isAdmin();
     }
 
     /**
-     * @description Manages student profiles.
+     * @description Secures access to student profile documents.
      * @path /students/{studentId}
-     * @allow (create) Student can create their own profile.
-     * @allow (get, list, update, delete) Student can only access their own profile.
-     * @deny Mismatched user attempts to access another student's profile.
+     * @allow (create) User can create their own student profile.
+     * @allow (get, list, update, delete) User can access and manage their own student profile.
+     * @deny   (create) User cannot create a student profile for another user.
+     * @deny   (update, delete) Non-owners cannot modify or delete this profile.
      * @principle Enforces document ownership.
      */
     match /students/{studentId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       function isOwner(studentId) {
-        return request.auth.uid == studentId;
+        return request.auth != null && request.auth.uid == studentId;
       }
 
-      allow get: if isSignedIn() && isOwner(studentId);
-      allow list: if isSignedIn() && isOwner(studentId);
+      function isExistingOwner(studentId) {
+        return isOwner(studentId) && resource != null;
+      }
 
-      allow create: if isSignedIn() && isOwner(studentId);
-      allow update: if isSignedIn() && isOwner(studentId) && resource != null;
-      allow delete: if isSignedIn() && isOwner(studentId) && resource != null;
+      allow get: if isOwner(studentId);
+      allow list: if false;
+      allow create: if isOwner(studentId);
+      allow update: if isExistingOwner(studentId);
+      allow delete: if isExistingOwner(studentId);
     }
 
     /**
-     * @description Manages user authentication and role information.
+     * @description Secures access to user documents.
      * @path /users/{userId}
-     * @allow (create) User can create their own profile.
-     * @allow (get, update, delete) User can only access their own profile.
-     * @deny Mismatched user attempts to access another user's profile.
+     * @allow (create) User can create their own user document.
+     * @allow (get, list, update, delete) User can access and manage their own user document.
+     * @deny   (create) User cannot create a user document for another user.
+     * @deny   (update, delete) Non-owners cannot modify or delete this document.
      * @principle Enforces document ownership.
      */
     match /users/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       function isOwner(userId) {
-        return request.auth.uid == userId;
+        return request.auth != null && request.auth.uid == userId;
       }
 
-      allow get: if isSignedIn() && isOwner(userId);
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isOwner(userId) && resource != null;
-      allow delete: if isSignedIn() && isOwner(userId) && resource != null;
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Stores UIDs of admin users.
+     * @description Secures access to admin user documents.
      * @path /admins/{userId}
-     * @allow (get, list) Any authenticated user can check for the existence of admin roles.
-     * @allow (create, update, delete) Only admins can manage the admin list (requires existing admin privileges - bootstrapping not covered here).
-     * @principle Restricts admin role management to existing admins.
+     * @allow (create) Only an existing admin can grant admin privileges to a new user.
+     * @allow (get, list) Any authenticated user can check for admin privileges.
+     * @allow (update, delete) Only an existing admin can revoke admin privileges.
+     * @deny   (create, update, delete) Non-admin users cannot manage admin privileges.
+     * @principle Restricts admin management to existing admins.
      */
     match /admins/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
+        function isAdmin() {
+            return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+        }
 
-      function isAdmin() {
-        return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
-      }
-
-      allow get: if isSignedIn();
-      allow list: if isSignedIn() && isAdmin();
-      allow create: if isSignedIn() && isAdmin();
-      allow update: if isSignedIn() && isAdmin() && resource != null;
-      allow delete: if isSignedIn() && isAdmin() && resource != null;
+      allow get: if request.auth != null;
+      allow list: if request.auth != null;
+        allow create: if isAdmin();
+        allow update: if isAdmin() && resource != null;
+        allow delete: if isAdmin() && resource != null;
     }
 
-    /**
-     * @description Stores the content for the home page associated with a specific teacher.
-     * @path /teacherProfiles/{teacherProfileId}/pages/home
-     * @allow (get) Teacher or admin can get the home page content.
-     * @allow (update) Teacher or admin can update the home page content.
-     * @deny Non-teacher attempts to update the home page content.
-     * @principle Enforces document ownership and admin override.
-     */
-    match /teacherProfiles/{teacherProfileId}/pages/home {
-      function isSignedIn() {
-        return request.auth != null;
-      }
+        /**
+         * @description Secures access to home page content associated with a specific teacher.
+         * @path /teacherProfiles/{teacherProfileId}/pages/home
+         * @allow (create) Teacher can create home page content under their profile.
+         * @allow (get, list, update, delete) Teacher can access and manage their home page content. Admin users can access any home page content.
+         * @deny (create) Non-teachers cannot create home page content. Teachers cannot create home page content under other profiles.
+         * @deny (update, delete) Non-owners and non-admins cannot modify or delete home page content.
+         * @principle Enforces document ownership through path; admin override; singletons.
+         */
+        match /teacherProfiles/{teacherProfileId}/pages/home {
+            function isOwner(teacherProfileId) {
+                return request.auth != null && request.auth.uid == teacherProfileId;
+            }
 
-      function isOwner(teacherProfileId) {
-        return request.auth.uid == teacherProfileId;
-      }
+            function isAdmin() {
+                return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+            }
 
-      function isAdmin() {
-        return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
-      }
+            function isExistingOwner(teacherProfileId) {
+                return isOwner(teacherProfileId) && resource != null;
+            }
 
-      allow get: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow list: if false; // Singleton, so listing is not relevant.
-      allow create: if false; // Singleton, so creating is not relevant.
-      allow update: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin()) && resource != null;
-      allow delete: if isSignedIn() && isAdmin() && resource != null; // Only admin can delete
-    }
+            allow get: if true;
+            allow list: if false;
+            allow create: if isOwner(teacherProfileId) || isAdmin();
+            allow update: if isExistingOwner(teacherProfileId) || isAdmin();
+            allow delete: if isExistingOwner(teacherProfileId) || isAdmin();
+        }
+          /**
+           * @description Allows public read access to the 'homePage' document in the 'publicContent' collection.
+           * @path /publicContent/homePage
+           * @allow (get, list) Any user, authenticated or not, can read the home page content.
+           * @deny (create, update, delete) No one can create, update, or delete the home page content through client-side requests.
+           * @principle Allows public read access for non-sensitive content.
+           */
+          match /publicContent/homePage {
+            allow get: if true;
+            allow list: if true;
+            allow create: if false;
+            allow update: if false;
+            allow delete: if false;
+          }
   }
 }

@@ -40,11 +40,22 @@ export default function DashboardLayout({
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    // If auth state is done loading and there's no user, redirect to login
-    if (!isUserLoading && !user) {
-      router.push('/login');
+    if (isUserLoading) {
+      return; // Aguarde o carregamento do estado de autenticação
     }
-  }, [user, isUserLoading, router]);
+
+    if (!user) {
+      router.push('/login'); // Se não houver usuário, redirecione para o login
+      return;
+    }
+
+    // Se o usuário existe, mas o e-mail não foi verificado, redirecione para a página de verificação.
+    // Não redirecione se já estivermos na página de verificação para evitar um loop.
+    if (!user.emailVerified && pathname !== '/dashboard/verify-email') {
+      router.push('/dashboard/verify-email');
+    }
+
+  }, [user, isUserLoading, router, pathname]);
 
   const handleSignOut = () => {
     if (auth) {
@@ -93,6 +104,7 @@ export default function DashboardLayout({
     },
   ];
 
+  // Mostra um loader enquanto verifica a autenticação
   if (isUserLoading || !user) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center bg-background">
@@ -100,6 +112,24 @@ export default function DashboardLayout({
       </div>
     );
   }
+  
+  // Se o e-mail não foi verificado, mas o redirecionamento ainda não ocorreu, 
+  // pode-se mostrar um loader ou uma mensagem simples.
+  // O filho (página de verificação) será renderizado assim que o roteador redirecionar.
+  if (!user.emailVerified && pathname !== '/dashboard/verify-email') {
+      return (
+          <div className="flex min-h-screen w-full items-center justify-center bg-background">
+              <Loader2 className="h-12 w-12 animate-spin text-primary" />
+              <p className="ml-4">Verificando sua conta...</p>
+          </div>
+      );
+  }
+
+  // Permite o acesso à página de verificação mesmo se o e-mail não for verificado
+  if (!user.emailVerified && pathname === '/dashboard/verify-email') {
+     return <main>{children}</main>;
+  }
+
 
   return (
     <SidebarProvider>

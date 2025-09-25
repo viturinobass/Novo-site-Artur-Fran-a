@@ -3,7 +3,6 @@ import { cn } from '@/lib/utils';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { Toaster } from "@/components/ui/toaster";
-import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { EditModeProvider } from '@/context/EditModeProvider';
 import './globals.css';
 
@@ -30,14 +29,14 @@ export default function RootLayout({
           'min-h-screen bg-background font-body antialiased flex flex-col'
         )}
       >
-        <FirebaseClientProvider>
+        
           <EditModeProvider>
             <Header />
             <main className="flex-grow">{children}</main>
             <Footer />
             <Toaster />
           </EditModeProvider>
-        </FirebaseClientProvider>
+        
       </body>
     </html>
   );

@@ -1,8 +1,5 @@
 'use client';
 
-import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
-import { HomePage } from '@/lib/entities';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -12,6 +9,8 @@ import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import * as LucideIcons from 'lucide-react';
 import { Wind } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { HomePage } from '@/lib/entities';
 
 
 const heroImage = PlaceHolderImages.find(p => p.id === "hero-yoga-pose");
@@ -26,17 +25,54 @@ const Icon = ({ name, className }: { name: string; className: string }) => {
 
 
 export default function HomePageContent() {
-  const firestore = useFirestore();
+  
+  // Hardcoded data since there's no backend to edit it from
+  const [homePageData, setHomePageData] = useState<HomePage | null>({
+    heroTitle: "Encontre seu Equilíbrio, Respire Fundo.",
+    heroSubtitle: "Transforme sua vida através da prática de Yoga. Aulas para todos os níveis, do iniciante ao avançado.",
+    benefits: [
+        {
+            icon: "Wind",
+            title: "Corpo e Mente",
+            description: "Fortaleça seu corpo, acalme sua mente e encontre um novo nível de bem-estar e consciência."
+        },
+        {
+            icon: "Heart",
+            title: "Paz Interior",
+            description: "Nossas práticas de meditação e respiração guiada ajudam a reduzir o estresse e a ansiedade do dia a dia."
+        },
+        {
+            icon: "Sparkles",
+            title: "Comunidade",
+            description: "Junte-se a uma comunidade acolhedora de pessoas que compartilham o amor pelo Yoga e pelo autocuidado."
+        }
+    ],
+    testimonials: [
+        {
+            name: "Juliana S.",
+            text: "As aulas transformaram minha rotina. Encontrei uma paz e uma força que não sabia que tinha. Sou muito grata!",
+            avatar: "https://i.pravatar.cc/150?u=a042581f4e29026704d"
+        },
+        {
+            name: "Marcos P.",
+            text: "Nunca pensei que Yoga fosse para mim, mas a didática e a paciência da professora me conquistaram. Recomendo!",
+            avatar: "https://i.pravatar.cc/150?u=a042581f4e29026704e"
+        },
+        {
+            name: "Ana L.",
+            text: "O ambiente é incrível e as práticas são revigorantes. É o melhor investimento que fiz para minha saúde mental e física.",
+            avatar: "https://i.pravatar.cc/150?u=a042581f4e29026704f"
+        }
+    ]
+  });
+  const [isLoading, setIsLoading] = useState(true);
 
-  const homePageDocRef = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return doc(firestore, 'publicContent', 'homePage');
-  }, [firestore]);
-
-  const { data: homePageData, isLoading } = useDoc<HomePage>(homePageDocRef);
-
-  const heroTitle = homePageData?.heroTitle || "Encontre seu Equilíbrio, Respire Fundo.";
-  const heroSubtitle = homePageData?.heroSubtitle || "Transforme sua vida através da prática de Yoga. Aulas para todos os níveis, do iniciante ao avançado.";
+  useEffect(() => {
+    // Simulate data loading
+    setTimeout(() => {
+        setIsLoading(false);
+    }, 500)
+  }, [])
 
 
   if (isLoading) {
@@ -64,10 +100,10 @@ export default function HomePageContent() {
         <div className="absolute inset-0 bg-black/30" />
         <div className="relative h-full flex flex-col items-center justify-center text-center text-white p-4">
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-headline leading-tight tracking-tight">
-            {heroTitle}
+            {homePageData?.heroTitle}
           </h1>
           <p className="mt-4 max-w-2xl text-lg md:text-xl font-body">
-            {heroSubtitle}
+            {homePageData?.heroSubtitle}
           </p>
           <Button asChild size="lg" className="mt-8 transition-transform duration-300 hover:scale-105">
             <Link href="/classes">Comece Agora <ArrowRight className="ml-2 h-5 w-5" /></Link>

@@ -84,15 +84,7 @@ export function Header() {
             </Link>
           </div>
           <div className="flex items-center gap-2">
-            {pathname.startsWith('/dashboard') ? (
-                <Button asChild size="sm" variant="outline">
-                <Link href="/">Ver Site</Link>
-                </Button>
-            ) : (
-                <Button asChild size="sm">
-                <Link href="/dashboard">Painel</Link>
-                </Button>
-            )}
+            {/* Botão do painel removido */}
           </div>
         </div>
       </div>

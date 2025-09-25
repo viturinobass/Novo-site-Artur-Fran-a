@@ -122,9 +122,6 @@ export default function Home() {
             Junte-se à nossa comunidade e descubra os benefícios transformadores do Yoga.
           </p>
           <div className="flex justify-center gap-4">
-            <Button asChild size="lg" className="bg-background text-foreground hover:bg-background/90">
-                <Link href="/signup">Inscreva-se Agora</Link>
-            </Button>
             <Button asChild size="lg" variant="outline" className="border-background text-background hover:bg-background/10 hover:text-background">
                 <Link href="/contact">Entre em Contato</Link>
             </Button>

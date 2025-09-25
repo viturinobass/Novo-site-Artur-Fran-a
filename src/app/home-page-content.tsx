@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import * as LucideIcons from 'lucide-react';
 import { Wind } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { HomePage } from '@/lib/entities';
+import type { HomePage } from '@/lib/entities';
 
 
 const heroImage = PlaceHolderImages.find(p => p.id === "hero-yoga-pose");
@@ -155,5 +155,3 @@ export default function HomePageContent() {
     </>
   );
 }
-
-    

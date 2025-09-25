@@ -10,8 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
-import { setDoc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import { Loader2, Trash2, PlusCircle } from 'lucide-react';
 import type { HomePage } from '@/lib/entities';
 import { useToast } from '@/hooks/use-toast';
@@ -80,30 +79,26 @@ export default function HomePageEditor() {
     }
   }, [homePageData, form]);
 
-  const onSubmit: SubmitHandler<HomePageFormData> = async (data) => {
+  const onSubmit: SubmitHandler<HomePageFormData> = (data) => {
     if (!homePageDocRef) return;
-    try {
-      await setDoc(homePageDocRef, data, { merge: true });
-      toast({
-        title: "Sucesso!",
-        description: "A página inicial foi atualizada.",
-      });
-    } catch (error) {
-      console.error("Failed to update home page:", error);
-      const permissionError = new FirestorePermissionError({
-          path: homePageDocRef.path,
-          operation: 'write',
-          requestResourceData: data,
-        });
 
-      errorEmitter.emit('permission-error', permissionError);
-      
-      toast({
-        variant: 'destructive',
-        title: "Erro ao Salvar",
-        description: "Você não tem permissão para editar a página inicial. Contate o suporte se você acredita que isso é um erro.",
-      });
-    }
+    form.control.handleSubmit(async () => {
+      setDoc(homePageDocRef, data, { merge: true })
+        .then(() => {
+            toast({
+                title: "Sucesso!",
+                description: "A página inicial foi atualizada.",
+            });
+        })
+        .catch((error) => {
+            const permissionError = new FirestorePermissionError({
+              path: homePageDocRef.path,
+              operation: 'update', // or 'create' depending on logic
+              requestResourceData: data,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
+    })(data);
   };
 
   if (isLoadingData) {
@@ -280,5 +275,3 @@ export default function HomePageEditor() {
     </Form>
   );
 }
-
-    

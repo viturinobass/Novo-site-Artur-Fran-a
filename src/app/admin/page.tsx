@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -40,26 +41,32 @@ export default function AdminPage() {
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    section: keyof HomePage,
+    section: keyof HomePage | 'about',
     index?: number,
     field?: string
   ) => {
     if (!content) return;
-
+  
     const { name, value } = e.target;
-    const newContent = { ...content };
-
-    if (index !== undefined && field && (section === 'benefits' || section === 'testimonials')) {
-        const sectionArray = newContent[section] as any[];
-        if (sectionArray) {
-            sectionArray[index] = { ...sectionArray[index], [field]: value };
-        }
+    let newContent = { ...content };
+  
+    if (section === 'about') {
+      newContent.about = { ...newContent.about, [name]: value };
+    } else if (index !== undefined && field && (section === 'benefits' || section === 'testimonials')) {
+      const sectionArray = newContent[section] as any[];
+      if (sectionArray) {
+        // Create a new array for the state update
+        const newSectionArray = [...sectionArray];
+        newSectionArray[index] = { ...newSectionArray[index], [field]: value };
+        (newContent as any)[section] = newSectionArray;
+      }
     } else {
       (newContent as any)[name] = value;
     }
-
+  
     setContent(newContent);
   };
+  
   
   const handleSave = async () => {
     if (!content) return;
@@ -135,6 +142,48 @@ export default function AdminPage() {
               />
             </div>
           </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader><CardTitle>Seção Sobre a Professora</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+                <div>
+                    <Label htmlFor="aboutTitle">Título</Label>
+                    <Input
+                        id="aboutTitle"
+                        name="title"
+                        value={content.about?.title || ''}
+                        onChange={(e) => handleInputChange(e, 'about')}
+                    />
+                </div>
+                <div>
+                    <Label htmlFor="aboutDescription">Descrição</Label>
+                    <Textarea
+                        id="aboutDescription"
+                        name="description"
+                        value={content.about?.description || ''}
+                        onChange={(e) => handleInputChange(e, 'about')}
+                    />
+                </div>
+                <div>
+                    <Label htmlFor="aboutClosing">Texto de Encerramento</Label>
+                    <Textarea
+                        id="aboutClosing"
+                        name="closing"
+                        value={content.about?.closing || ''}
+                        onChange={(e) => handleInputChange(e, 'about')}
+                    />
+                </div>
+                <div>
+                    <Label htmlFor="aboutCta">Texto do Botão (CTA)</Label>
+                    <Input
+                        id="aboutCta"
+                        name="cta"
+                        value={content.about?.cta || ''}
+                        onChange={(e) => handleInputChange(e, 'about')}
+                    />
+                </div>
+            </CardContent>
         </Card>
 
         <Card>

@@ -1,3 +1,4 @@
+
 // src/ai/flows/content-editor-flow.ts
 'use server';
 /**
@@ -31,6 +32,12 @@ const HomePageSchema = z.object({
       avatar: z.string().optional(),
     })
   ).optional(),
+  about: z.object({
+      title: z.string(),
+      description: z.string(),
+      closing: z.string(),
+      cta: z.string(),
+  }).optional(),
 });
 
 // Helper to get the full path to the content file
@@ -83,23 +90,19 @@ const updateHomePageContentFlow = ai.defineFlow(
   async (newContent) => {
     try {
       const filePath = getFilePath('home.json');
-      // The content in the file is nested, so we wrap the new content.
-      const fullJsonContent = {
-        homePage: newContent,
-        // We read the existing file to preserve other top-level keys
-        ...JSON.parse(await fs.readFile(filePath, 'utf-8')),
-        homePage: newContent, // Overwrite with new content
-      };
       
-      // We need to read the whole file to preserve other sections
       const existingFileContent = await fs.readFile(filePath, 'utf-8');
       const existingJson = JSON.parse(existingFileContent);
 
+      const homePageContent = {
+        ...existingJson.homePage,
+        ...newContent
+      };
+      
       const updatedJson = {
         ...existingJson,
-        homePage: newContent
+        homePage: homePageContent
       };
-
 
       await fs.writeFile(filePath, JSON.stringify(updatedJson, null, 2), 'utf-8');
       return { success: true };

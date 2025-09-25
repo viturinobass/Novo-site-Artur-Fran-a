@@ -1,3 +1,4 @@
+
 // This file is generated from docs/backend.json
 
 export interface TeacherProfile {
@@ -67,4 +68,10 @@ export interface HomePage {
         text: string;
         avatar?: string;
     }[]; // List of student testimonials.
+    about?: {
+        title: string;
+        description: string;
+        closing: string;
+        cta: string;
+    };
 }

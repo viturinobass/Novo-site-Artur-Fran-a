@@ -3,6 +3,9 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    @apply scroll-smooth;
+  }
   :root {
     --background: 60 56% 95%; /* Light beige #F5F5DC */
     --foreground: 60 10% 25%;

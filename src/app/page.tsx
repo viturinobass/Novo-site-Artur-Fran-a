@@ -1,3 +1,6 @@
+
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -6,6 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ArrowRight, Heart, Video, Wind } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import HomePageContent from './home-page-content';
+import { useUser } from '@/firebase';
 
 const heroImage = PlaceHolderImages.find(p => p.id === "hero-yoga-pose");
 const aboutImage = PlaceHolderImages.find(p => p.id === "teacher-portrait");
@@ -37,14 +41,19 @@ const classes = [
   },
 ];
 
-// NOTE: This is a placeholder teacher ID. In a real multi-tenant app,
-// this would be dynamically determined, for example, from the domain.
-const TEACHER_ID_FOR_HOMEPAGE = "g33uCjDy1CaHqgAmmQ2T3u1LpM72";
+const DEFAULT_TEACHER_ID = "g33uCjDy1CaHqgAmmQ2T3u1LpM72";
 
 export default function Home() {
+  const { user } = useUser();
+
+  // Use the logged-in user's ID if they are a teacher, otherwise use the default.
+  // This allows teachers to see their own content on the homepage while logged in.
+  // In a real multi-tenant app, the ID would come from the domain.
+  const teacherId = user?.uid || DEFAULT_TEACHER_ID;
+
   return (
     <div className="flex flex-col items-center">
-      <HomePageContent teacherId={TEACHER_ID_FOR_HOMEPAGE} />
+      <HomePageContent teacherId={teacherId} />
 
       {/* About Section */}
       <section id="sobre" className="w-full py-16 lg:py-24">

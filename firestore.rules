@@ -1,181 +1,67 @@
-/**
- * @file Firebase Security Rules for Zenith Yoga Platform
- *
- * @description This ruleset enforces a strict user-ownership model for teacher profiles and their associated content (portfolio items, articles, yoga classes, and home pages).
- *   Teachers can only create, read, update, and delete content associated with their own profiles. Admins, identified by their presence in the `/admins` collection, have full access.
- *   Students have read and write access only to their own student profiles.
- *
- * @data_structure
- *   /teacherProfiles/{teacherProfileId} - Teacher profile information.
- *   /teacherProfiles/{teacherProfileId}/portfolioItems/{portfolioItemId} - Teacher's portfolio items.
- *   /teacherProfiles/{teacherProfileId}/contentArticles/{contentArticleId} - Teacher's content articles.
- *   /teacherProfiles/{teacherProfileId}/yogaClasses/{yogaClassId} - Teacher's yoga classes.
- *   /students/{studentId} - Student profile information.
- *   /users/{userId} - User authentication and role information.
- *   /admins/{userId} - List of admin users.
- *   /teacherProfiles/{teacherProfileId}/pages/home - Teacher's homepage content (singleton document).
- *
- * @key_security_decisions
- *   - Teacher ownership is enforced through path-based access control, where content is nested under the teacher's profile ID.
- *   - Admin privileges are granted based on the presence of a user's UID in the `/admins` collection.
- *   - Listing all teacher profiles is not allowed to prevent information disclosure.
- *   - Data validation is relaxed to allow for rapid prototyping, focusing primarily on authorization and relationship integrity.
- *
- * @denormalization_for_authorization
- *   - Teacher ownership is implicitly enforced by nesting content under `/teacherProfiles/{teacherProfileId}`.
- *   - Admin status is determined by the existence of a document in the `/admins/{userId}` collection, avoiding the need to store admin roles in the user document itself.
- *
- * @structural_segregation
- *   - Teacher-owned content is segregated under the `/teacherProfiles/{teacherProfileId}` path.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * @description Protects teacher profiles, allowing only the owner to read and write.
-     * @path /teacherProfiles/{teacherProfileId}
-     * @allow (get, update, delete) auth.uid matches teacherProfileId.
-     * @allow (create) auth.uid matches teacherProfileId.
-     * @deny (get, update, delete) auth.uid does not match teacherProfileId.
-     * @principle Enforces document ownership for all operations on the teacher profile.
-     */
+    // --- Teacher Profiles ---
     match /teacherProfiles/{teacherProfileId} {
-      allow get: if isSignedIn() && isOwner(teacherProfileId);
-      allow list: if false;
-      allow create: if isSignedIn() && isOwner(teacherProfileId);
-      allow update: if isSignedIn() && isOwner(teacherProfileId) && isExistingDocument();
-      allow delete: if isSignedIn() && (isAdmin() || (isOwner(teacherProfileId) && isExistingDocument()));
+      allow get, list: if true;
+      allow create, update, delete: if isTeacher(teacherProfileId);
     }
 
-    /**
-     * @description Protects portfolio items, allowing only the teacher owner or an admin to manage them.
-     * @path /teacherProfiles/{teacherProfileId}/portfolioItems/{portfolioItemId}
-     * @allow (create) Teacher with matching teacherProfileId can create.
-     * @allow (get, update, delete) Teacher with matching teacherProfileId can get, update, and delete. Admins can also update and delete.
-     * @deny (create, get, update, delete) Other users cannot create, get, update, or delete.
-     * @principle Enforces teacher ownership for portfolio items, with admin override.
-     */
-    match /teacherProfiles/{teacherProfileId}/portfolioItems/{portfolioItemId} {
-      allow get: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow list: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow create: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow update: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin()) && isExistingDocument();
-      allow delete: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin()) && isExistingDocument();
+    // --- Teacher Subcollections ---
+    match /teacherProfiles/{teacherProfileId}/{document=**} {
+      allow get, list, create, update, delete: if isTeacher(teacherProfileId);
     }
 
-    /**
-     * @description Protects content articles, allowing only the teacher owner or an admin to manage them.
-     * @path /teacherProfiles/{teacherProfileId}/contentArticles/{contentArticleId}
-     * @allow (create) Teacher with matching teacherProfileId can create.
-     * @allow (get, update, delete) Teacher with matching teacherProfileId can get, update, and delete. Admins can also update and delete.
-     * @deny (create, get, update, delete) Other users cannot create, get, update, or delete.
-     * @principle Enforces teacher ownership for content articles, with admin override.
-     */
-    match /teacherProfiles/{teacherProfileId}/contentArticles/{contentArticleId} {
-      allow get: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow list: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow create: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow update: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin()) && isExistingDocument();
-      allow delete: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin()) && isExistingDocument();
-    }
-
-    /**
-     * @description Protects yoga classes, allowing only the teacher owner or an admin to manage them.
-     * @path /teacherProfiles/{teacherProfileId}/yogaClasses/{yogaClassId}
-     * @allow (create) Teacher with matching teacherProfileId can create.
-     * @allow (get, update, delete) Teacher with matching teacherProfileId can get, update, and delete. Admins can also update and delete.
-     * @deny (create, get, update, delete) Other users cannot create, get, update, or delete.
-     * @principle Enforces teacher ownership for yoga classes, with admin override.
-     */
-    match /teacherProfiles/{teacherProfileId}/yogaClasses/{yogaClassId} {
-      allow get: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow list: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow create: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow update: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin()) && isExistingDocument();
-      allow delete: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin()) && isExistingDocument();
-    }
-
-    /**
-     * @description Protects student profiles, allowing only the owner to read and write.
-     * @path /students/{studentId}
-     * @allow (get, update, delete) auth.uid matches studentId.
-     * @allow (create) auth.uid matches studentId.
-     * @deny (get, update, delete) auth.uid does not match studentId.
-     * @principle Enforces document ownership for all operations on the student profile.
-     */
+    // --- Students ---
     match /students/{studentId} {
-      allow get: if isSignedIn() && isOwner(studentId);
-      allow list: if false;
-      allow create: if isSignedIn() && isOwner(studentId);
-      allow update: if isSignedIn() && isOwner(studentId) && isExistingDocument();
-      allow delete: if isSignedIn() && isOwner(studentId) && isExistingDocument();
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isStudent(studentId);
     }
 
-    /**
-     * @description Protects user documents, allowing only the owner to read and write.
-     * @path /users/{userId}
-     * @allow (create) User can create their own document if the UID matches the document ID.
-     * @allow (get, update, delete) User can only read, update, or delete their own document.
-     * @deny (create, get, update, delete) Other users cannot create, read, update, or delete.
-     * @principle Enforces document ownership for user profiles.
-     */
+    // --- Users ---
     match /users/{userId} {
-      allow get: if isSignedIn() && isOwner(userId);
-      allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isOwner(userId) && isExistingDocument();
-      allow delete: if isSignedIn() && isOwner(userId) && isExistingDocument();
+      allow get, update: if isUser(userId);
+      allow create: if isNewUser(userId);
+      allow delete, list: if false;
     }
 
-    /**
-     * @description Allows read access to admin documents for admins only.  Admin status is granted by document existence.
-     * @path /admins/{userId}
-     * @allow (get) Admins can get their own document, existence implies access.
-     * @allow (create) Only admins can create other admin documents.
-     * @allow (update,delete) only admins can update/delete other admin documents.
-     * @deny (get, create, update, delete) Non-admins cannot get, create, update, or delete admin documents.
-     * @principle Grants administrative privileges based on document existence in the `/admins` collection.
-     */
+    // --- Admins ---
     match /admins/{userId} {
-      allow get: if isSignedIn() && isAdmin();
-      allow list: if false;
-      allow create: if isSignedIn() && isAdmin();
-      allow update: if isSignedIn() && isAdmin() && isExistingDocument();
-      allow delete: if isSignedIn() && isAdmin() && isExistingDocument();
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if false;
+      allow delete: if isDeletingAdmin(userId);
     }
 
-    /**
-     * @description Protects the home page content, allowing only the teacher owner or an admin to manage it.
-     * @path /teacherProfiles/{teacherProfileId}/pages/home
-     * @allow (create) Teacher with matching teacherProfileId can create.
-     * @allow (get, update, delete) Teacher with matching teacherProfileId can get, update, and delete. Admins can also update and delete.
-     * @deny (create, get, update, delete) Other users cannot create, get, update, or delete.
-     * @principle Enforces teacher ownership for home page content, with admin override.
-     */
-    match /teacherProfiles/{teacherProfileId}/pages/home {
-      allow get: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow list: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow create: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow update: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin()) && isExistingDocument();
-      allow delete: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin()) && isExistingDocument();
+    // --- Helper Functions ---
+
+    function isSignedIn() {
+      return request.auth != null;
     }
-  }
 
-  // Helper functions
-  function isSignedIn() {
-    return request.auth != null;
-  }
+    function isTeacher(teacherProfileId) {
+      return isSignedIn() && request.auth.uid == teacherProfileId;
+    }
 
-  function isOwner(userId) {
-    return request.auth.uid == userId;
-  }
+    function isStudent(studentId) {
+      return isSignedIn() && request.auth.uid == studentId;
+    }
 
-  function isExistingDocument() {
-    return exists(resource.name);
-  }
+    function isUser(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
 
-  function isAdmin() {
-      return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    function isNewUser(userId) {
+        return isSignedIn() && request.auth.uid == userId && !existsAfter(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isDeletingAdmin(userId) {
+        return (isSignedIn() && request.auth.uid == userId) || isAdmin();
+    }
   }
 }

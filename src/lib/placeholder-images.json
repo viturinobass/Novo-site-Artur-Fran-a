@@ -1,3 +1,70 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-yoga-pose",
+      "description": "Woman in a yoga pose on a mountain at sunrise",
+      "imageUrl": "https://images.unsplash.com/photo-1646166624995-a8919665cbc1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx5b2dhJTIwc3VucmlzZXxlbnwwfHx8fDE3NTg3MzczOTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "yoga sunrise"
+    },
+    {
+      "id": "teacher-portrait",
+      "description": "Portrait of the yoga teacher smiling",
+      "imageUrl": "https://images.unsplash.com/photo-1719087358997-12957d0859e2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx3b21hbiUyMHNtaWxpbmd8ZW58MHx8fHwxNzU4NzU5NDE0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman smiling"
+    },
+    {
+      "id": "class-beginners",
+      "description": "Group of people in a bright yoga studio for a beginners class",
+      "imageUrl": "https://images.unsplash.com/photo-1644612105654-b6b0a941ecde?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx5b2dhJTIwY2xhc3N8ZW58MHx8fHwxNzU4NzA2OTY1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "yoga class"
+    },
+    {
+      "id": "class-vinyasa",
+      "description": "Woman doing a dynamic vinyasa flow pose",
+      "imageUrl": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx5b2dhJTIwcG9zZXxlbnwwfHx8fDE3NTg3MDEzNDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "yoga pose"
+    },
+    {
+      "id": "class-meditation",
+      "description": "Person meditating peacefully by a window",
+      "imageUrl": "https://images.unsplash.com/photo-1724166643555-9b0b16767057?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxtZWRpdGF0aW9uJTIwcGVhY2V8ZW58MHx8fHwxNzU4NzI1NzgzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "meditation peace"
+    },
+    {
+      "id": "gallery-1",
+      "description": "Yoga pose on a beach",
+      "imageUrl": "https://images.unsplash.com/photo-1636619297905-54f124aa90b2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx5b2dhJTIwYmVhY2h8ZW58MHx8fHwxNzU4Njc3ODY5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "yoga beach"
+    },
+    {
+      "id": "gallery-2",
+      "description": "Close up of hands in a mudra position",
+      "imageUrl": "https://images.unsplash.com/photo-1753273481061-83ae39f71ebf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtZWRpdGF0aW9uJTIwaGFuZHN8ZW58MHx8fHwxNzU4NzYyOTYyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "meditation hands"
+    },
+    {
+      "id": "gallery-3",
+      "description": "Yoga mats rolled up in a studio",
+      "imageUrl": "https://images.unsplash.com/photo-1615657973599-990d6e05fb8a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx5b2dhJTIwc3R1ZGlvfGVufDB8fHx8MTc1ODc2Mjk2Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "yoga studio"
+    },
+    {
+      "id": "gallery-4",
+      "description": "Person stretching in a sunlit room",
+      "imageUrl": "https://images.unsplash.com/photo-1619768167890-c9dab3d2807a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzdHJldGNoaW5nJTIwc3VubGlnaHR8ZW58MHx8fHwxNzU4NzYyOTYyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "stretching sunlight"
+    },
+    {
+      "id": "about-header",
+      "description": "Peaceful landscape for about page header",
+      "imageUrl": "https://images.unsplash.com/photo-1573035114505-e2a570d94b1b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx6ZW4lMjBsYW5kc2NhcGV8ZW58MHx8fHwxNzU4NzYyOTYxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "zen landscape"
+    },
+    {
+      "id": "classes-header",
+      "description": "Collection of yoga equipment",
+      "imageUrl": "https://images.unsplash.com/photo-1661308411865-4fce7576bef8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx5b2dhJTIwZXF1aXBtZW50fGVufDB8fHx8MTc1ODc2Mjk2Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "yoga equipment"
+    }
+  ]
 }

@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Loader2, Trash2, Youtube, Edit, MoreHorizontal } from 'lucide-react';
+import { PlusCircle, Loader2, Youtube, Edit, MoreHorizontal, Trash2 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import {
     AlertDialog,
@@ -31,13 +31,14 @@ function getYoutubeThumbnail(url: string): string {
             return `https://img.youtube.com/vi/${shortUrlMatch[1]}/hqdefault.jpg`;
         }
     } catch (e) {
-        console.error("Invalid YouTube URL for thumbnail", e);
+        // Fallback for invalid URLs
         return 'https://placehold.co/600x400/e2e8f0/e2e8f0';
     }
+    // Fallback for URLs that are not from YouTube
     return 'https://placehold.co/600x400/e2e8f0/e2e8f0';
 }
 
-// Hardcoded teacher ID since login is disabled
+// Hardcoded teacher ID since we disabled login for now
 const TEACHER_ID = 'g33uCjDy1CaHqgAmmQ2T3u1LpM72';
 
 export default function PortfolioPage() {
@@ -81,13 +82,13 @@ export default function PortfolioPage() {
 
   const renderCard = (item: PortfolioItem) => {
     const isVideo = item.mediaType === 'video';
-    const mediaUrl = isVideo ? getYoutubeThumbnail(item.mediaUrl) : item.mediaUrl;
+    const thumbnailUrl = isVideo ? getYoutubeThumbnail(item.mediaUrl) : item.mediaUrl;
 
     return (
-     <Card key={item.id} className="group overflow-hidden">
+     <Card key={item.id} className="group overflow-hidden flex flex-col">
         <div className="relative aspect-video w-full bg-muted rounded-t-lg">
             <Image
-                src={mediaUrl}
+                src={thumbnailUrl}
                 alt={item.title}
                 fill
                 className="object-cover transition-transform group-hover:scale-105"
@@ -98,14 +99,14 @@ export default function PortfolioPage() {
                 </div>
             )}
         </div>
-        <div className="p-4 flex justify-between items-start">
+        <div className="p-4 flex justify-between items-start flex-grow">
             <div>
-                <p className="font-medium truncate">{item.title}</p>
-                <p className="text-xs text-muted-foreground">{item.description}</p>
+                <p className="font-semibold text-sm leading-snug">{item.title}</p>
+                <p className="text-xs text-muted-foreground mt-1">{item.description}</p>
             </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0">
+                <Button variant="ghost" className="h-8 w-8 p-0 shrink-0">
                   <span className="sr-only">Abrir menu</span>
                   <MoreHorizontal className="h-4 w-4" />
                 </Button>
@@ -171,7 +172,7 @@ export default function PortfolioPage() {
                     </div>
                 )}
                 {!isLoading && portfolioItems && portfolioItems.length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {portfolioItems.map(renderCard)}
                     </div>
                 )}

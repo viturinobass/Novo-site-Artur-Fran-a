@@ -1,7 +1,7 @@
 'use client';
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   SidebarProvider,
   Sidebar,
@@ -23,7 +23,11 @@ import {
   FileText,
   Book,
   Home,
+  Loader2,
 } from "lucide-react";
+import { useUser, useAuth } from "@/firebase";
+import { useEffect } from "react";
+import { signOut } from "firebase/auth";
 
 export default function DashboardLayout({
   children,
@@ -31,6 +35,25 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+
+  useEffect(() => {
+    // If auth state is done loading and there's no user, redirect to login
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  const handleSignOut = () => {
+    if (auth) {
+      signOut(auth).then(() => {
+        router.push('/login');
+      });
+    }
+  };
+
 
   const menuItems = [
     {
@@ -70,6 +93,14 @@ export default function DashboardLayout({
     },
   ];
 
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex min-h-screen w-full items-center justify-center bg-background">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <SidebarProvider>
       <div className="flex min-h-screen">
@@ -98,7 +129,7 @@ export default function DashboardLayout({
           <SidebarFooter>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip={{ children: "Sair" }}>
+                <SidebarMenuButton tooltip={{ children: "Sair" }} onClick={handleSignOut}>
                   <LogOut />
                   <span>Sair</span>
                 </SidebarMenuButton>

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Logo } from '@/components/icons/logo';
-import { Menu } from 'lucide-react';
+import { Menu, Shield } from 'lucide-react';
 
 export function Header() {
   const [isMenuOpen, setMenuOpen] = useState(false);
@@ -84,7 +84,12 @@ export function Header() {
             </Link>
           </div>
           <div className="flex items-center gap-2">
-            {/* Botão do painel removido */}
+             <Button asChild variant="outline" size="sm">
+                <Link href="/admin">
+                    <Shield className="mr-2 h-4 w-4" />
+                    Admin
+                </Link>
+            </Button>
           </div>
         </div>
       </div>

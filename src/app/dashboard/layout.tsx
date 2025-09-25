@@ -42,7 +42,7 @@ export default function DashboardLayout({
   const handleLogout = async () => {
     if (!auth) return;
     await signOut(auth);
-    router.push('/login');
+    router.push('/');
   };
 
   const menuItems = [
@@ -82,23 +82,6 @@ export default function DashboardLayout({
       icon: Settings,
     },
   ];
-  
-  // This effect handles redirection if the user is not authenticated
-  useEffect(() => {
-    // Only check for redirection after the initial loading is complete
-    if (!isUserLoading && !user) {
-      router.push('/login');
-    }
-  }, [isUserLoading, user, router]);
-
-
-  if (isUserLoading || !user) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
 
   return (
     <SidebarProvider>
@@ -139,10 +122,10 @@ export default function DashboardLayout({
         <main className="flex-1 p-4 md:p-8 overflow-auto">
           <div className="md:hidden mb-4 flex justify-between items-center">
             <SidebarTrigger/>
-            <p className="text-sm text-muted-foreground">{user.email}</p>
+            {user && <p className="text-sm text-muted-foreground">{user.email}</p>}
           </div>
           <div className="hidden md:flex justify-end items-center mb-4">
-             <p className="text-sm text-muted-foreground">Logado como: {user.email}</p>
+             {user && <p className="text-sm text-muted-foreground">Logado como: {user.email}</p>}
           </div>
           {children}
         </main>

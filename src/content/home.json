@@ -1,53 +1,43 @@
+
 {
-  "homePage": {
-    "heroTitle": "O melhor do Yoga comigo",
-    "heroSubtitle": "Mude a sua vida com o Yoga",
-    "benefits": [
-      {
-        "icon": "Wind",
-        "title": "Vida e amor",
-        "description": "sempre faça aulas com práticas de alto nivel"
-      },
-      {
-        "icon": "Heart",
-        "title": "Paz Interior",
-        "description": "Nossas práticas de meditação e respiração guiada ajudam a reduzir o estresse e a ansiedade do dia a dia."
-      },
-      {
-        "icon": "Sparkles",
-        "title": "Comunidade",
-        "description": "Junte-se a uma comunidade acolhedora de pessoas que compartilham o amor pelo Yoga e pelo autocuidado."
-      }
-    ],
-    "testimonials": [
-      {
-        "name": "Juliana S.",
-        "text": "As aulas transformaram minha rotina. Encontrei uma paz e uma força que não sabia que tinha. Sou muito grata!",
-        "avatar": "https://i.pravatar.cc/150?u=a042581f4e29026704d"
-      },
-      {
-        "name": "Marcos P.",
-        "text": "Nunca pensei que Yoga fosse para mim, mas a didática e a paciência da professora me conquistaram. Recomendo!",
-        "avatar": "https://i.pravatar.cc/150?u=a042581f4e29026704e"
-      },
-      {
-        "name": "Ana L.",
-        "text": "O ambiente é incrível e as práticas são revigorantes. É o melhor investimento que fiz para minha saúde mental e física.",
-        "avatar": "https://i.pravatar.cc/150?u=a042581f4e29026704f"
-      }
-    ],
-    "about": {
-      "title": "Professor Arthur",
-      "description": "Há mais de 15 anos no ramo",
-      "closing": "Agradeço a sua atenção. ",
-      "cta": "Confira mais sobre minha história"
+  "heroTitle": "O melhor do Yoga comigo",
+  "heroSubtitle": "Mude a sua vida com o Yoga",
+  "benefits": [
+    {
+      "title": "Vida e amor",
+      "description": "sempre faça aulas com práticas de alto nivel"
+    },
+    {
+      "title": "Paz Interior",
+      "description": "Nossas práticas de meditação e respiração guiada ajudam a reduzir o estresse e a ansiedade do dia a dia."
+    },
+    {
+      "title": "Comunidade",
+      "description": "Junte-se a uma comunidade acolhedora de pessoas que compartilham o amor pelo Yoga e pelo autocuidado."
     }
-  },
+  ],
+  "testimonials": [
+    {
+      "name": "Juliana S.",
+      "text": "As aulas transformaram minha rotina. Encontrei uma paz e uma força que não sabia que tinha. Sou muito grata!",
+      "avatar": "https://i.pravatar.cc/150?u=a042581f4e29026704d"
+    },
+    {
+      "name": "Marcos P.",
+      "text": "Nunca pensei que Yoga fosse para mim, mas a didática e a paciência da professora me conquistaram. Recomendo!",
+      "avatar": "https://i.pravatar.cc/150?u=a042581f4e29026704e"
+    },
+    {
+      "name": "Ana L.",
+      "text": "O ambiente é incrível e as práticas são revigorantes. É o melhor investimento que fiz para minha saúde mental e física.",
+      "avatar": "https://i.pravatar.cc/150?u=a042581f4e29026704f"
+    }
+  ],
   "about": {
-    "title": "Sobre a Professora",
-    "description": "Com mais de 10 anos de jornada no Yoga, minha missão é guiar você em uma jornada de autoconhecimento e bem-estar. Minha abordagem integra a sabedoria ancestral do Yoga com uma visão moderna e acessível.",
-    "closing": "Acredito que o Yoga é uma ferramenta poderosa para todos, independentemente da idade ou flexibilidade. Vamos praticar juntos?",
-    "cta": "Conheça Minha Trajetória"
+    "title": "Professor Arthur",
+    "description": "Há mais de 15 anos no ramo",
+    "closing": "Agradeço a sua atenção. ",
+    "cta": "Confira mais sobre minha história"
   },
   "classes": {
     "title": "Explore Nossas Aulas",
@@ -93,3 +83,5 @@
     "description": "Junte-se à nossa comunidade e descubra os benefícios transformadores do Yoga."
   }
 }
+
+    

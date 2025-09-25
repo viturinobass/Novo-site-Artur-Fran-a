@@ -74,6 +74,10 @@ export interface HomePage {
         closing: string;
         cta: string;
     };
+    classes?: {
+        title: string;
+        description: string;
+    };
     featuredClasses?: {
         id: number;
         title: string;
@@ -81,4 +85,10 @@ export interface HomePage {
         price: string;
         imageId: string;
     }[];
+    cta?: {
+        title: string;
+        description: string;
+    };
 }
+
+    

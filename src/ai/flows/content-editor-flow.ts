@@ -38,6 +38,10 @@ const HomePageSchema = z.object({
       closing: z.string(),
       cta: z.string(),
   }).optional(),
+  classes: z.object({
+    title: z.string(),
+    description: z.string(),
+  }).optional(),
   featuredClasses: z.array(
     z.object({
       id: z.number(),
@@ -47,6 +51,10 @@ const HomePageSchema = z.object({
       imageId: z.string(),
     })
   ).optional(),
+    cta: z.object({
+        title: z.string(),
+        description: z.string(),
+    }).optional(),
 });
 
 // Helper to get the full path to the content file
@@ -73,7 +81,7 @@ const getHomePageContentFlow = ai.defineFlow(
       const filePath = getFilePath('home.json');
       const fileContent = await fs.readFile(filePath, 'utf-8');
       const jsonData = JSON.parse(fileContent);
-      return jsonData.homePage; // The content is nested under the "homePage" key
+      return jsonData;
     } catch (error) {
       console.error('Error reading home.json:', error);
       throw new Error('Could not read content file.');
@@ -102,15 +110,10 @@ const updateHomePageContentFlow = ai.defineFlow(
       
       const existingFileContent = await fs.readFile(filePath, 'utf-8');
       const existingJson = JSON.parse(existingFileContent);
-
-      const homePageContent = {
-        ...existingJson.homePage,
-        ...newContent
-      };
       
       const updatedJson = {
         ...existingJson,
-        homePage: homePageContent
+        ...newContent
       };
 
       await fs.writeFile(filePath, JSON.stringify(updatedJson, null, 2), 'utf-8');
@@ -121,3 +124,5 @@ const updateHomePageContentFlow = ai.defineFlow(
     }
   }
 );
+
+    

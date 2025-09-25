@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -6,7 +7,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Heart, Sparkles, Wind } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Card, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getHomePageContent } from '@/ai/flows/content-editor-flow';
 import { HomePage } from '@/lib/entities';
@@ -64,6 +65,11 @@ export default function HomePageContent() {
   }
 
   if (!homePageData) return null;
+
+  const classes = homePageData.featuredClasses?.map(cls => ({
+    ...cls,
+    image: PlaceHolderImages.find(p => p.id === cls.imageId)
+  })) || [];
 
   return (
     <>
@@ -145,6 +151,49 @@ export default function HomePageContent() {
         </section>
       )}
 
+       {/* Featured Classes Section */}
+       {classes.length > 0 && homePageData.classes && (
+          <section id="aulas" className="w-full py-16 lg:py-24 bg-card">
+            <div className="container mx-auto text-center px-4">
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">{homePageData.classes.title}</h2>
+              <p className="max-w-3xl mx-auto mb-12 text-lg text-muted-foreground">
+                {homePageData.classes.description}
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {classes.map((cls) => (
+                  <Card key={cls.id} className="text-left overflow-hidden transition-transform duration-300 hover:scale-105 hover:shadow-xl">
+                    {cls.image && cls.image.imageUrl && (
+                      <Image
+                        src={cls.image.imageUrl}
+                        alt={cls.image.description}
+                        width={600}
+                        height={400}
+                        className="w-full h-48 object-cover"
+                        data-ai-hint={cls.image.imageHint}
+                      />
+                    )}
+                    <CardHeader>
+                      <CardTitle>{cls.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-muted-foreground">{cls.description}</p>
+                    </CardContent>
+                    <CardFooter className="flex justify-between items-center">
+                      <span className="font-bold text-lg text-primary-foreground">{cls.price}</span>
+                      <Button asChild>
+                        <Link href="/classes">Ver Detalhes</Link>
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
+              <Button asChild size="lg" variant="outline" className="mt-12">
+                <Link href="/classes">Ver todas as aulas</Link>
+              </Button>
+            </div>
+          </section>
+       )}
+
        {/* Testimonials Section */}
        {homePageData.testimonials && homePageData.testimonials.length > 0 && (
          <section id="depoimentos" className="w-full py-16 lg-py-24">
@@ -169,6 +218,25 @@ export default function HomePageContent() {
             </div>
       </section>
        )}
+
+       {/* CTA Section */}
+      {homePageData.cta && (
+          <section id="contato" className="w-full py-16 lg:py-24 bg-primary text-primary-foreground">
+            <div className="container mx-auto text-center px-4">
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">{homePageData.cta.title}</h2>
+              <p className="max-w-2xl mx-auto mb-8 text-lg">
+                {homePageData.cta.description}
+              </p>
+              <div className="flex justify-center gap-4">
+                <Button asChild size="lg" variant="outline" className="border-background text-background hover:bg-background/10 hover:text-background">
+                    <Link href="/contact">Entre em Contato</Link>
+                </Button>
+              </div>
+            </div>
+          </section>
+      )}
     </>
   );
 }
+
+    

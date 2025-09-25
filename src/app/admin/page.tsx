@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -11,6 +12,7 @@ import { getHomePageContent, updateHomePageContent } from '@/ai/flows/content-ed
 import { HomePage } from '@/lib/entities';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function AdminPage() {
   const [content, setContent] = useState<HomePage | null>(null);
@@ -51,7 +53,7 @@ export default function AdminPage() {
     let newContent = { ...content };
   
     if (section === 'about') {
-      newContent.about = { ...newContent.about, [name]: value };
+      newContent.about = { ...newContent.about!, [name]: value };
     } else if (index !== undefined && field && (section === 'benefits' || section === 'testimonials' || section === 'featuredClasses')) {
         const sectionArray = newContent[section] as any[];
         if (sectionArray) {
@@ -244,42 +246,58 @@ export default function AdminPage() {
         <Card>
             <CardHeader><CardTitle>Aulas em Destaque</CardTitle></CardHeader>
             <CardContent className="space-y-6">
-                {content.featuredClasses?.map((cls, index) => (
-                    <div key={cls.id} className="space-y-4 p-4 border rounded-md">
-                    <h3 className="font-semibold">Aula #{index + 1}</h3>
-                    <div>
-                        <Label>Título da Aula</Label>
-                        <Input
-                            value={cls.title}
-                            onChange={(e) => handleInputChange(e, 'featuredClasses', index, 'title')}
-                        />
-                    </div>
-                    <div>
-                        <Label>Descrição</Label>
-                        <Textarea
-                            value={cls.description}
-                            onChange={(e) => handleInputChange(e, 'featuredClasses', index, 'description')}
-                        />
-                    </div>
-                    <div>
-                        <Label>Preço</Label>
-                        <Input
-                            value={cls.price}
-                            onChange={(e) => handleInputChange(e, 'featuredClasses', index, 'price')}
-                        />
-                    </div>
-                     <div>
-                        <Label>ID da Imagem</Label>
-                        <Input
-                            value={cls.imageId}
-                            onChange={(e) => handleInputChange(e, 'featuredClasses', index, 'imageId')}
-                        />
-                    </div>
-                    </div>
-                ))}
+                {content.featuredClasses?.map((cls, index) => {
+                    const image = PlaceHolderImages.find(p => p.id === cls.imageId);
+                    return (
+                        <div key={cls.id} className="space-y-4 p-4 border rounded-md">
+                            <h3 className="font-semibold">Aula #{index + 1}</h3>
+                            {image && (
+                                <div className='relative w-full h-48'>
+                                <Image
+                                    src={image.imageUrl}
+                                    alt={image.description}
+                                    fill
+                                    className="object-cover rounded-md"
+                                    data-ai-hint={image.imageHint}
+                                />
+                                </div>
+                            )}
+                            <div>
+                                <Label>ID da Imagem</Label>
+                                <Input
+                                    value={cls.imageId}
+                                    onChange={(e) => handleInputChange(e, 'featuredClasses', index, 'imageId')}
+                                />
+                            </div>
+                            <div>
+                                <Label>Título da Aula</Label>
+                                <Input
+                                    value={cls.title}
+                                    onChange={(e) => handleInputChange(e, 'featuredClasses', index, 'title')}
+                                />
+                            </div>
+                            <div>
+                                <Label>Descrição</Label>
+                                <Textarea
+                                    value={cls.description}
+                                    onChange={(e) => handleInputChange(e, 'featuredClasses', index, 'description')}
+                                />
+                            </div>
+                            <div>
+                                <Label>Preço</Label>
+                                <Input
+                                    value={cls.price}
+                                    onChange={(e) => handleInputChange(e, 'featuredClasses', index, 'price')}
+                                />
+                            </div>
+                        </div>
+                    );
+                })}
             </CardContent>
         </Card>
       </div>
     </div>
   );
 }
+
+    

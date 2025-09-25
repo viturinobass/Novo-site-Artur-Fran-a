@@ -4,24 +4,20 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Heart, Sparkles, Wind } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import * as LucideIcons from 'lucide-react';
-import { Wind } from 'lucide-react';
 import { getHomePageContent } from '@/ai/flows/content-editor-flow';
 import { HomePage } from '@/lib/entities';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const heroImage = PlaceHolderImages.find(p => p.id === "hero-yoga-pose");
 
-const Icon = ({ name, className }: { name: string; className: string }) => {
-  const LucideIcon = (LucideIcons as any)[name];
-  if (!LucideIcon) {
-    return <Wind className={className} />; // Fallback icon
-  }
-  return <LucideIcon className={className} />;
+const benefitIcons: { [key: string]: React.ElementType } = {
+  'Vida e amor': Wind,
+  'Paz Interior': Heart,
+  'Comunidade': Sparkles,
 };
 
 
@@ -100,15 +96,18 @@ export default function HomePageContent() {
       {homePageData.benefits && homePageData.benefits.length > 0 && (
         <section className="w-full py-16 lg:py-24 bg-card">
           <div className="container mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 text-center px-4">
-            {homePageData.benefits.map((benefit, index) => (
-                <div key={index} className="flex flex-col items-center">
-                <div className="flex items-center justify-center h-16 w-16 rounded-full bg-primary mb-4">
-                    <Icon name={benefit.icon} className="h-8 w-8 text-primary-foreground" />
-                </div>
-                <h3 className="text-2xl font-semibold mb-2">{benefit.title}</h3>
-                <p className="text-muted-foreground">{benefit.description}</p>
-                </div>
-            ))}
+            {homePageData.benefits.map((benefit, index) => {
+                const Icon = benefitIcons[benefit.title] || Wind;
+                return (
+                    <div key={index} className="flex flex-col items-center">
+                        <div className="flex items-center justify-center h-16 w-16 rounded-full bg-primary mb-4">
+                            <Icon className="h-8 w-8 text-primary-foreground" />
+                        </div>
+                        <h3 className="text-2xl font-semibold mb-2">{benefit.title}</h3>
+                        <p className="text-muted-foreground">{benefit.description}</p>
+                    </div>
+                )
+            })}
           </div>
         </section>
       )}

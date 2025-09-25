@@ -61,7 +61,6 @@ export interface HomePage {
     benefits?: {
         title: string;
         description: string;
-        icon: string; // Lucide icon name (e.g., 'Wind')
     }[]; // List of benefits to display on the page.
     testimonials?: {
         name: string;

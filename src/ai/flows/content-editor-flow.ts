@@ -20,7 +20,6 @@ const HomePageSchema = z.object({
   heroSubtitle: z.string(),
   benefits: z.array(
     z.object({
-      icon: z.string(),
       title: z.string(),
       description: z.string(),
     })

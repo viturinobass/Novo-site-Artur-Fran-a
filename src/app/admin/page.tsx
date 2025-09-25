@@ -143,13 +143,6 @@ export default function AdminPage() {
                 {content.benefits?.map((benefit, index) => (
                 <div key={index} className="space-y-4 p-4 border rounded-md">
                     <div>
-                    <Label>Ícone (Nome do Lucide Icon)</Label>
-                    <Input
-                        value={benefit.icon}
-                        onChange={(e) => handleInputChange(e, 'benefits', index, 'icon')}
-                    />
-                    </div>
-                    <div>
                     <Label>Título do Benefício</Label>
                     <Input
                         value={benefit.title}

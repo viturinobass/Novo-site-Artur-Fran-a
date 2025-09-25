@@ -30,7 +30,6 @@ export default function HomePageContent() {
 
   const homePageDocRef = useMemoFirebase(() => {
     if (!firestore) return null;
-    // Read from the new public collection
     return doc(firestore, 'publicContent', 'homePage');
   }, [firestore]);
 

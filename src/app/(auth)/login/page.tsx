@@ -14,8 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
-import { useAuth, useUser } from '@/firebase';
-import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
+import { useAuth, useUser, initiateEmailSignIn } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 
 export default function LoginPage() {
@@ -36,9 +35,13 @@ export default function LoginPage() {
     e.preventDefault();
     if (!auth) return;
     setIsLoading(true);
-    initiateEmailSignIn(auth, email, password);
-    // The onAuthStateChanged listener in the provider will handle the redirect
-    // We can add a timeout to handle login errors later
+    initiateEmailSignIn(auth, email, password)
+      .catch((error) => {
+        // Basic error handling for now
+        console.error("Login failed:", error);
+        alert("Falha no login. Verifique seu e-mail e senha.");
+        setIsLoading(false);
+      });
   };
   
   if (isUserLoading || (!isUserLoading && user)) {

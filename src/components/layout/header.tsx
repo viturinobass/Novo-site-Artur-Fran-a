@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Logo } from '@/components/icons/logo';
-import { Edit, Menu, User, X } from 'lucide-react';
+import { Edit, Menu, X } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { useEditMode } from '@/context/EditModeProvider';
 
@@ -16,6 +16,11 @@ export function Header() {
   const pathname = usePathname();
   const { user } = useUser();
   const { isEditing, toggleEditMode } = useEditMode();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const navLinks = [
     { href: '/', label: 'Início' },
@@ -84,7 +89,7 @@ export function Header() {
             </Link>
           </div>
           <div className="flex items-center gap-2">
-            {user && (
+            {isClient && user && (
               pathname.startsWith('/dashboard') ? (
                  <Button asChild size="sm" variant="outline">
                   <Link href="/">Ver Site</Link>
@@ -95,13 +100,13 @@ export function Header() {
                 </Button>
               )
             )}
-            {user && !pathname.startsWith('/dashboard') && (
+            {isClient && user && !pathname.startsWith('/dashboard') && (
                <Button variant={isEditing ? 'default' : 'outline'} size="sm" onClick={toggleEditMode}>
                 {isEditing ? <X className="mr-2 h-4 w-4" /> : <Edit className="mr-2 h-4 w-4" />}
                 {isEditing ? 'Sair da Edição' : 'Editar Site'}
               </Button>
             )}
-            {!user && (
+            {isClient && !user && (
               <Button asChild size="sm" variant="ghost">
                 <Link href="/login">
                   Área do Professor

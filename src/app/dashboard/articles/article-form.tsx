@@ -17,9 +17,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import type { ContentArticle } from '@/lib/entities';
-import { useUser, useFirestore } from '@/firebase';
-import { collection, doc, serverTimestamp } from 'firebase/firestore';
-import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { useUser, useFirestore, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 
 interface ArticleFormProps {
@@ -82,6 +81,7 @@ export function ArticleForm({ isOpen, setIsOpen, article }: ArticleFormProps) {
       addDocumentNonBlocking(collectionRef, {
         ...processedData,
         publicationDate: new Date().toISOString(), // Set publication date on creation
+        teacherProfileId: user.uid,
       });
     }
     setIsOpen(false);

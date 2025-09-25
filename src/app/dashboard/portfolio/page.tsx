@@ -14,11 +14,10 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useCollection, useUser, useFirestore, useMemoFirebase } from '@/firebase';
+import { useCollection, useUser, useFirestore, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import type { PortfolioItem } from '@/lib/entities';
 import { PortfolioForm } from './portfolio-form';
-import { deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 export default function PortfolioPage() {
   const { user } = useUser();

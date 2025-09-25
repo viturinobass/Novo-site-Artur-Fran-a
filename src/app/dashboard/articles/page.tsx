@@ -29,12 +29,11 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, Loader2, MoreHorizontal, Trash2, Edit } from 'lucide-react';
-import { useCollection, useUser, useFirestore, useMemoFirebase } from '@/firebase';
+import { useCollection, useUser, useFirestore, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
 import type { ContentArticle } from '@/lib/entities';
 import { collection, doc } from 'firebase/firestore';
 import { format } from 'date-fns';
 import { ArticleForm } from './article-form';
-import { deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 export default function ArticlesPage() {

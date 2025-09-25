@@ -14,14 +14,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import type { YogaClass } from '@/lib/entities';
-import { useUser, useFirestore } from '@/firebase';
+import { useUser, useFirestore, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
-import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Loader2 } from 'lucide-react';
 
 interface ClassFormProps {
@@ -79,12 +77,10 @@ export function ClassForm({ isOpen, setIsOpen, yogaClass }: ClassFormProps) {
     const collectionRef = collection(firestore, 'teacherProfiles', user.uid, 'yogaClasses');
 
     if (yogaClass) {
-      // Update existing class
       const docRef = doc(collectionRef, yogaClass.id);
       updateDocumentNonBlocking(docRef, data);
     } else {
-      // Create new class
-      addDocumentNonBlocking(collectionRef, data);
+      addDocumentNonBlocking(collectionRef, { ...data, teacherProfileId: user.uid });
     }
     setIsOpen(false);
   };

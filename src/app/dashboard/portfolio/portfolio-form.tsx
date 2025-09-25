@@ -18,9 +18,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import type { PortfolioItem } from '@/lib/entities';
-import { useUser, useFirestore } from '@/firebase';
+import { useUser, useFirestore, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
-import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Loader2 } from 'lucide-react';
 
 interface PortfolioFormProps {
@@ -75,7 +74,7 @@ export function PortfolioForm({ isOpen, setIsOpen, portfolioItem }: PortfolioFor
       const docRef = doc(collectionRef, portfolioItem.id);
       updateDocumentNonBlocking(docRef, data);
     } else {
-      addDocumentNonBlocking(collectionRef, data);
+      addDocumentNonBlocking(collectionRef, { ...data, teacherProfileId: user.uid });
     }
     setIsOpen(false);
   };

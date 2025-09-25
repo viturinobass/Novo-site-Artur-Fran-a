@@ -36,7 +36,7 @@ export default function SettingsPage() {
                             <Label htmlFor="name">Nome (em breve)</Label>
                             <Input id="name" placeholder="Seu nome" disabled/>
                         </div>
-                        <Button>Salvar Alterações</Button>
+                        <Button disabled>Salvar Alterações</Button>
                     </CardContent>
                 </Card>
                  <Card>
@@ -55,7 +55,7 @@ export default function SettingsPage() {
                             <Label htmlFor="new-password">Nova Senha</Label>
                             <Input id="new-password" type="password" />
                         </div>
-                        <Button>Alterar Senha</Button>
+                        <Button disabled>Alterar Senha</Button>
                     </CardContent>
                 </Card>
             </div>

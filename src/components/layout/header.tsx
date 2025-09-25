@@ -15,10 +15,10 @@ export function Header() {
 
   const navLinks = [
     { href: '/', label: 'Início' },
-    { href: '/about', label: 'Sobre' },
-    { href: '/classes', label: 'Aulas' },
+    { href: '/#sobre', label: 'Sobre' },
+    { href: '/#aulas', label: 'Aulas' },
     { href: '/#depoimentos', label: 'Depoimentos' },
-    { href: '/contact', label: 'Contato' },
+    { href: '/#contato', label: 'Contato' },
   ];
 
   const handleSmoothScroll = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -33,11 +33,14 @@ export function Header() {
         });
       }
       setMenuOpen(false);
+    } else if (href.startsWith('/#')) {
+        e.preventDefault();
+        window.location.href = href;
     }
   };
 
   const NavLink = ({ href, label }: { href: string; label: string }) => {
-    const isActive = !href.includes('#') && pathname === href;
+    const isActive = pathname === href && !href.includes('#');
 
     return (
       <Link

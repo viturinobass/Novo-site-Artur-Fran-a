@@ -24,6 +24,7 @@ import {
   Loader2,
   FileText,
   Book,
+  Home,
 } from "lucide-react";
 import { signOut } from "firebase/auth";
 
@@ -47,6 +48,11 @@ export default function DashboardLayout({
       href: "/dashboard",
       label: "Painel",
       icon: LayoutDashboard,
+    },
+    {
+      href: "/dashboard/home-page",
+      label: "Página Inicial",
+      icon: Home,
     },
     {
       href: "/dashboard/classes",
@@ -101,7 +107,7 @@ export default function DashboardLayout({
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
                     asChild
-                    isActive={pathname === item.href}
+                    isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
                     tooltip={{ children: item.label }}
                   >
                     <Link href={item.href}>

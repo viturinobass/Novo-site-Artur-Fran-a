@@ -5,6 +5,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ArrowRight, Heart, Video, Wind } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import HomePageContent from './home-page-content';
 
 const heroImage = PlaceHolderImages.find(p => p.id === "hero-yoga-pose");
 const aboutImage = PlaceHolderImages.find(p => p.id === "teacher-portrait");
@@ -36,79 +37,10 @@ const classes = [
   },
 ];
 
-const testimonials = [
-  {
-    name: "Juliana S.",
-    avatar: "https://i.pravatar.cc/150?u=a042581f4e29026704d",
-    text: "As aulas transformaram minha rotina. Encontrei um equilíbrio que não sabia ser possível. A didática é incrível e a energia contagiante.",
-  },
-  {
-    name: "Marcos P.",
-    avatar: "https://i.pravatar.cc/150?u=a042581f4e29026704e",
-    text: "Excelente! As práticas me ajudaram a ter mais foco e a lidar com a ansiedade do dia a dia. Recomendo para todos.",
-  },
-  {
-    name: "Carla M.",
-    avatar: "https://i.pravatar.cc/150?u=a042581f4e29026704f",
-    text: "Nunca pensei que conseguiria praticar Yoga em casa, mas as aulas online são tão boas quanto as presenciais. Me sinto acompanhada e motivada.",
-  },
-]
-
 export default function Home() {
   return (
     <div className="flex flex-col items-center">
-      {/* Hero Section */}
-      <section className="w-full relative h-[70vh] md:h-[90vh]">
-        {heroImage && (
-          <Image
-            src={heroImage.imageUrl}
-            alt={heroImage.description}
-            fill
-            className="object-cover object-center"
-            priority
-            data-ai-hint={heroImage.imageHint}
-          />
-        )}
-        <div className="absolute inset-0 bg-black/30" />
-        <div className="relative h-full flex flex-col items-center justify-center text-center text-white p-4">
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-headline leading-tight tracking-tight">
-            Encontre seu Equilíbrio, Respire Fundo.
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg md:text-xl font-body">
-            Transforme sua vida através da prática de Yoga. Aulas que nutrem o corpo, acalmam a mente e elevam a alma.
-          </p>
-          <Button asChild size="lg" className="mt-8 transition-transform duration-300 hover:scale-105">
-            <Link href="/classes">Comece Agora <ArrowRight className="ml-2 h-5 w-5" /></Link>
-          </Button>
-        </div>
-      </section>
-
-      {/* Benefits Section */}
-      <section className="w-full py-16 lg:py-24 bg-card">
-        <div className="container mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 text-center px-4">
-            <div className="flex flex-col items-center">
-              <div className="flex items-center justify-center h-16 w-16 rounded-full bg-primary mb-4">
-                <Wind className="h-8 w-8 text-primary-foreground" />
-              </div>
-              <h3 className="text-2xl font-semibold mb-2">Corpo e Mente</h3>
-              <p className="text-muted-foreground">Fortaleça seu corpo, ganhe flexibilidade e encontre a paz interior que você busca.</p>
-            </div>
-            <div className="flex flex-col items-center">
-              <div className="flex items-center justify-center h-16 w-16 rounded-full bg-primary mb-4">
-                <Video className="h-8 w-8 text-primary-foreground" />
-              </div>
-              <h3 className="text-2xl font-semibold mb-2">Aulas Flexíveis</h3>
-              <p className="text-muted-foreground">Pratique onde e quando quiser com nosso acervo de aulas gravadas e ao vivo.</p>
-            </div>
-            <div className="flex flex-col items-center">
-              <div className="flex items-center justify-center h-16 w-16 rounded-full bg-primary mb-4">
-                <Heart className="h-8 w-8 text-primary-foreground" />
-              </div>
-              <h3 className="text-2xl font-semibold mb-2">Bem-Estar</h3>
-              <p className="text-muted-foreground">Reduza o estresse, melhore seu sono e cultive uma vida com mais alegria e presença.</p>
-            </div>
-        </div>
-      </section>
+      <HomePageContent teacherId='g33uCjDy1CaHqgAmmQ2T3u1LpM72' />
 
       {/* About Section */}
       <section id="sobre" className="w-full py-16 lg:py-24">
@@ -178,29 +110,6 @@ export default function Home() {
           <Button asChild size="lg" variant="outline" className="mt-12">
             <Link href="/classes">Ver todas as aulas</Link>
           </Button>
-        </div>
-      </section>
-
-      {/* Testimonials Section */}
-      <section id="depoimentos" className="w-full py-16 lg:py-24">
-        <div className="container mx-auto text-center px-4">
-          <h2 className="text-3xl md:text-4xl font-bold mb-12">O que os alunos dizem</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, index) => (
-              <Card key={index} className="flex flex-col justify-center items-center p-6 text-center bg-card">
-                <Avatar className="w-20 h-20 mb-4">
-                  <AvatarImage src={testimonial.avatar} alt={testimonial.name} />
-                  <AvatarFallback>{testimonial.name.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <CardContent>
-                  <blockquote className="italic text-muted-foreground">"{testimonial.text}"</blockquote>
-                </CardContent>
-                <CardFooter>
-                  <p className="font-bold text-primary-foreground">{testimonial.name}</p>
-                </CardFooter>
-              </Card>
-            ))}
-          </div>
         </div>
       </section>
       

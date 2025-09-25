@@ -36,15 +36,13 @@ const homePageFormSchema = z.object({
 
 type HomePageFormData = z.infer<typeof homePageFormSchema>;
 
-const DEFAULT_TEACHER_ID = "g33uCjDy1CaHqgAmmQ2T3u1LpM72";
-
 export default function HomePageEditor() {
   const firestore = useFirestore();
 
   const homePageDocRef = useMemoFirebase(() => {
     if (!firestore) return null;
-    // Always edit the default teacher's home page content
-    return doc(firestore, 'teacherProfiles', DEFAULT_TEACHER_ID, 'pages', 'home');
+    // Edit the public home page content directly
+    return doc(firestore, 'publicContent', 'homePage');
   }, [firestore]);
 
   const { data: homePageData, isLoading: isLoadingData } = useDoc<HomePage>(homePageDocRef);
@@ -84,7 +82,7 @@ export default function HomePageEditor() {
     
     const dataToSave = {
         ...data,
-        teacherProfileId: DEFAULT_TEACHER_ID,
+        teacherProfileId: 'public', // Indicate this is public content
     };
 
     setDocumentNonBlocking(homePageDocRef, dataToSave, { merge: true });

@@ -37,15 +37,11 @@ const classes = [
   },
 ];
 
-// This is the public-facing profile ID for the default content all visitors see.
-// The owner of this profile can edit the content from the dashboard.
-const DEFAULT_TEACHER_ID = "g33uCjDy1CaHqgAmmQ2T3u1LpM72";
-
 export default function Home() {
 
   return (
     <div className="flex flex-col items-center">
-      <HomePageContent teacherId={DEFAULT_TEACHER_ID} />
+      <HomePageContent />
 
       {/* About Section */}
       <section id="sobre" className="w-full py-16 lg:py-24">

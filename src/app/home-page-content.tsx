@@ -6,11 +6,13 @@ import { HomePage } from '@/lib/entities';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Heart, Video, Wind, Loader2 } from 'lucide-react';
+import { ArrowRight, Loader2 } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import * as LucideIcons from 'lucide-react';
+import { Wind } from 'lucide-react';
+
 
 const heroImage = PlaceHolderImages.find(p => p.id === "hero-yoga-pose");
 
@@ -23,13 +25,14 @@ const Icon = ({ name, className }: { name: string; className: string }) => {
 };
 
 
-export default function HomePageContent({ teacherId }: { teacherId: string }) {
+export default function HomePageContent() {
   const firestore = useFirestore();
 
   const homePageDocRef = useMemoFirebase(() => {
     if (!firestore) return null;
-    return doc(firestore, 'teacherProfiles', teacherId, 'pages', 'home');
-  }, [firestore, teacherId]);
+    // Read from the new public collection
+    return doc(firestore, 'publicContent', 'homePage');
+  }, [firestore]);
 
   const { data: homePageData, isLoading } = useDoc<HomePage>(homePageDocRef);
 

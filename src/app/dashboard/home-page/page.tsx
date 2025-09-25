@@ -13,7 +13,6 @@ import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Loader2, Trash2, PlusCircle } from 'lucide-react';
-import { Separator } from '@/components/ui/separator';
 import type { HomePage } from '@/lib/entities';
 
 const benefitSchema = z.object({
@@ -85,11 +84,11 @@ export default function HomePageEditor() {
     
     const dataToSave = {
         ...data,
-        teacherProfileId: DEFAULT_TEACHER_ID, // Ensure owner reference is set
+        teacherProfileId: DEFAULT_TEACHER_ID,
     };
 
     setDocumentNonBlocking(homePageDocRef, dataToSave, { merge: true });
-    // Maybe show a toast notification here
+    // TODO: Add a toast notification for success
   };
 
   if (isLoadingData) {

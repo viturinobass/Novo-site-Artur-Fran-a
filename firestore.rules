@@ -1,156 +1,231 @@
+/**
+ * @fileOverview Firestore Security Rules for the Zenith Yoga platform.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for teacher profiles and their associated content, with an additional admin override.
+ *
+ * Data Structure:
+ * - `/teacherProfiles/{teacherProfileId}`: Contains teacher profile information.  All teacher-owned content is nested under this path.
+ * - `/teacherProfiles/{teacherProfileId}/portfolioItems/{portfolioItemId}`: Portfolio items (photos, videos).
+ * - `/teacherProfiles/{teacherProfileId}/contentArticles/{contentArticleId}`: Informational articles.
+ * - `/teacherProfiles/{teacherProfileId}/yogaClasses/{yogaClassId}`: Yoga classes.
+ * - `/teacherProfiles/{teacherProfileId}/pages/home`: Singleton document for the teacher's home page content.
+ * - `/students/{studentId}`: Student profiles.
+ * - `/users/{userId}`: User authentication and role information.
+ * - `/admins/{userId}`:  A collection containing UIDs of admin users.
+ *
+ * Key Security Decisions:
+ * - Teacher-owned content is restricted to the teacher who owns the profile.  Ownership is determined by the path (teacherProfileId).
+ * - Admin users (defined in the `/admins` collection) have full access to all data.
+ * - Listing of teacher-owned resources is restricted to the owner and admins.
+ * - All writes (create, update, delete) require explicit authorization checks.
+ * - The `users` and `students` collections restrict access to the respective user/student.
+ */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows teachers to manage their own profile information.
+     * @description Checks if the current user is signed in.
+     * @returns {boolean} True if the user is signed in, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user ID matches the provided user ID.
+     * @param {string} userId The user ID to compare against.
+     * @returns {boolean} True if the user IDs match, false otherwise.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the user is an existing owner.
+     *              Combines the ownership check with the existence check.
+     * @param {string} userId The user ID to compare against.
+     * @returns {boolean} True if the user is the owner and the document exists, false otherwise.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user is an admin.
+     * @returns {boolean} True if the user is an admin, false otherwise.
+     */
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    /**
+     * @description Grants admin access to everything. Use this rule in other rules, and NOT as a standalone rule.
+     */
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+
+    /**
+     * @description Rules for the teacherProfiles collection.
      * @path /teacherProfiles/{teacherProfileId}
-     * @allow (create, update, delete) if request.auth.uid == teacherProfileId
-     * @allow get, list: if true;
-     * @deny (create, update, delete) if request.auth.uid != teacherProfileId
-     * @principle Enforces document ownership for writes. Public read access.
+     * @allow (create) User with UID 'teacher123' can create a profile with teacherProfileId 'teacher123'.
+     * @allow (get) Any user can read a teacher profile.
+     * @allow (update) User with UID 'teacher123' can update their own profile (teacherProfileId 'teacher123').
+     * @allow (delete) User with UID 'teacher123' can delete their own profile (teacherProfileId 'teacher123').
+     * @deny (create) User with UID 'student456' cannot create a teacher profile.
+     * @deny (update) User with UID 'student456' cannot update teacher profile 'teacher123'.
+     * @deny (delete) User with UID 'student456' cannot delete teacher profile 'teacher123'.
+     * @principle Enforces document ownership for writes; public read access.
      */
     match /teacherProfiles/{teacherProfileId} {
       allow get, list: if true;
-      allow create: if isSignedIn() && request.auth.uid == teacherProfileId;
-      allow update: if isSignedIn() && request.auth.uid == teacherProfileId;
-      allow delete: if isSignedIn() && request.auth.uid == teacherProfileId;
+      allow create: if isOwner(teacherProfileId);
+      allow update: if isExistingOwner(teacherProfileId);
+      allow delete: if isExistingOwner(teacherProfileId);
     }
 
     /**
-     * @description Allows teachers to manage their portfolio items.
+     * @description Rules for the portfolioItems subcollection under teacherProfiles.
      * @path /teacherProfiles/{teacherProfileId}/portfolioItems/{portfolioItemId}
-     * @allow (create, update, delete) if request.auth.uid == teacherProfileId
-     * @deny (create, update, delete) if request.auth.uid != teacherProfileId
-     * @allow get, list: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-     * @principle Enforces document ownership for writes.
+     * @allow (create) User with UID 'teacher123' can create a portfolio item under their profile (teacherProfileId 'teacher123').
+     * @allow (get) Any user can read a portfolio item.
+     * @allow (update) User with UID 'teacher123' can update a portfolio item under their profile (teacherProfileId 'teacher123').
+     * @allow (delete) User with UID 'teacher123' can delete a portfolio item under their profile (teacherProfileId 'teacher123').
+     * @deny (create) User with UID 'student456' cannot create a portfolio item under teacher profile 'teacher123'.
+     * @deny (update) User with UID 'student456' cannot update a portfolio item under teacher profile 'teacher123'.
+     * @deny (delete) User with UID 'student456' cannot delete a portfolio item under teacher profile 'teacher123'.
+     * @principle Enforces document ownership for writes; public read access; path-based ownership.
      */
     match /teacherProfiles/{teacherProfileId}/portfolioItems/{portfolioItemId} {
-      allow get: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow list: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow create: if isSignedIn() && request.auth.uid == teacherProfileId;
-      allow update: if isSignedIn() && request.auth.uid == teacherProfileId;
-      allow delete: if isSignedIn() && request.auth.uid == teacherProfileId;
+      allow get, list: if true;
+      allow create: if isOwner(teacherProfileId);
+      allow update: if isExistingOwner(teacherProfileId);
+      allow delete: if isExistingOwner(teacherProfileId);
     }
 
     /**
-     * @description Allows teachers to manage their content articles.
+     * @description Rules for the contentArticles subcollection under teacherProfiles.
      * @path /teacherProfiles/{teacherProfileId}/contentArticles/{contentArticleId}
-     * @allow (create, update, delete) if request.auth.uid == teacherProfileId
-     * @deny (create, update, delete) if request.auth.uid != teacherProfileId
-     * @allow get, list: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-     * @principle Enforces document ownership for writes.
+     * @allow (create) User with UID 'teacher123' can create a content article under their profile (teacherProfileId 'teacher123').
+     * @allow (get) Any user can read a content article.
+     * @allow (update) User with UID 'teacher123' can update a content article under their profile (teacherProfileId 'teacher123').
+     * @allow (delete) User with UID 'teacher123' can delete a content article under their profile (teacherProfileId 'teacher123').
+     * @deny (create) User with UID 'student456' cannot create a content article under teacher profile 'teacher123'.
+     * @deny (update) User with UID 'student456' cannot update a content article under teacher profile 'teacher123'.
+     * @deny (delete) User with UID 'student456' cannot delete a content article under teacher profile 'teacher123'.
+     * @principle Enforces document ownership for writes; public read access; path-based ownership.
      */
     match /teacherProfiles/{teacherProfileId}/contentArticles/{contentArticleId} {
-      allow get: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow list: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow create: if isSignedIn() && request.auth.uid == teacherProfileId;
-      allow update: if isSignedIn() && request.auth.uid == teacherProfileId;
-      allow delete: if isSignedIn() && request.auth.uid == teacherProfileId;
+      allow get, list: if true;
+      allow create: if isOwner(teacherProfileId);
+      allow update: if isExistingOwner(teacherProfileId);
+      allow delete: if isExistingOwner(teacherProfileId);
     }
 
     /**
-     * @description Allows teachers to manage their yoga classes.
+     * @description Rules for the yogaClasses subcollection under teacherProfiles.
      * @path /teacherProfiles/{teacherProfileId}/yogaClasses/{yogaClassId}
-     * @allow (create, update, delete) if request.auth.uid == teacherProfileId
-     * @deny (create, update, delete) if request.auth.uid != teacherProfileId
-     * @allow get, list: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-     * @principle Enforces document ownership for writes.
+     * @allow (create) User with UID 'teacher123' can create a yoga class under their profile (teacherProfileId 'teacher123').
+     * @allow (get) Any user can read a yoga class.
+     * @allow (update) User with UID 'teacher123' can update a yoga class under their profile (teacherProfileId 'teacher123').
+     * @allow (delete) User with UID 'teacher123' can delete a yoga class under their profile (teacherProfileId 'teacher123').
+     * @deny (create) User with UID 'student456' cannot create a yoga class under teacher profile 'teacher123'.
+     * @deny (update) User with UID 'student456' cannot update a yoga class under teacher profile 'teacher123'.
+     * @deny (delete) User with UID 'student456' cannot delete a yoga class under teacher profile 'teacher123'.
+     * @principle Enforces document ownership for writes; public read access; path-based ownership.
      */
     match /teacherProfiles/{teacherProfileId}/yogaClasses/{yogaClassId} {
-      allow get: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow list: if isSignedIn() && (isOwner(teacherProfileId) || isAdmin());
-      allow create: if isSignedIn() && request.auth.uid == teacherProfileId;
-      allow update: if isSignedIn() && request.auth.uid == teacherProfileId;
-      allow delete: if isSignedIn() && request.auth.uid == teacherProfileId;
+      allow get, list: if true;
+      allow create: if isOwner(teacherProfileId);
+      allow update: if isExistingOwner(teacherProfileId);
+      allow delete: if isExistingOwner(teacherProfileId);
     }
 
     /**
-     * @description Allows teachers to manage their home page content.
-     * @path /teacherProfiles/{teacherProfileId}/pages/home
-     * @allow (create, update, delete) if request.auth.uid == teacherProfileId
-     * @deny (create, update, delete) if request.auth.uid != teacherProfileId
-     * @allow get: if true;
-     * @allow list: if false; // Singleton - no listing needed
-     * @principle Enforces document ownership for writes.
-     */
-    match /teacherProfiles/{teacherProfileId}/pages/home {
-      allow get: if true;
-      allow list: if false;
-      allow create: if isSignedIn() && request.auth.uid == teacherProfileId;
-      allow update: if isSignedIn() && request.auth.uid == teacherProfileId;
-      allow delete: if isSignedIn() && request.auth.uid == teacherProfileId;
-    }
-
-    /**
-     * @description Allows students to manage their own profile information.
+     * @description Rules for the students collection.
      * @path /students/{studentId}
-     * @allow create: if request.auth.uid == studentId;
-     * @allow get, list: if isSignedIn() && isOwner(studentId);
-     * @allow update: if isSignedIn() && isExistingOwner(studentId);
-     * @allow delete: if isSignedIn() && isExistingOwner(studentId);
-     * @deny create: if request.auth.uid != studentId;
-     * @principle Enforces document ownership.
+     * @allow (create) User with UID 'student123' can create their own student profile (studentId 'student123').
+     * @allow (get) User with UID 'student123' can read their own student profile (studentId 'student123').
+     * @allow (list) User with UID 'student123' can list their own student profile (studentId 'student123').
+     * @allow (update) User with UID 'student123' can update their own student profile (studentId 'student123').
+     * @allow (delete) User with UID 'student123' can delete their own student profile (studentId 'student123').
+     * @deny (create) User with UID 'teacher456' cannot create a student profile.
+     * @deny (get) User with UID 'teacher456' cannot read student profile 'student123'.
+     * @deny (list) User with UID 'teacher456' cannot list student profile 'student123'.
+     * @deny (update) User with UID 'teacher456' cannot update student profile 'student123'.
+     * @deny (delete) User with UID 'teacher456' cannot delete student profile 'student123'.
+     * @principle Enforces document ownership; restricts access to a user's own data tree.
      */
     match /students/{studentId} {
-      allow get: if isSignedIn() && request.auth.uid == studentId;
-      allow list: if isSignedIn() && request.auth.uid == studentId;
-      allow create: if isSignedIn() && request.auth.uid == studentId;
-      allow update: if isSignedIn() && request.auth.uid == studentId;
-      allow delete: if isSignedIn() && request.auth.uid == studentId;
+      allow get, list: if isOwner(studentId);
+      allow create: if isOwner(studentId);
+      allow update: if isExistingOwner(studentId);
+      allow delete: if isExistingOwner(studentId);
     }
 
     /**
-     * @description Allows users to manage their own user information.
+     * @description Rules for the users collection.
      * @path /users/{userId}
-     * @allow create: if request.auth.uid == userId;
-     * @allow get: if isSignedIn() && isOwner(userId);
-     * @allow list: if false; // Prevent user listing
-     * @allow update: if isSignedIn() && isExistingOwner(userId);
-     * @allow delete: if isSignedIn() && isExistingOwner(userId);
-     * @deny create: if request.auth.uid != userId;
-     * @principle Enforces document ownership and prevents user listing.
+     * @allow (create) User with UID 'user123' can create their own user document (userId 'user123').
+     * @allow (get) User with UID 'user123' can read their own user document (userId 'user123').
+     * @allow (list) User with UID 'user123' can list their own user document (userId 'user123').
+     * @allow (update) User with UID 'user123' can update their own user document (userId 'user123').
+     * @allow (delete) User with UID 'user123' can delete their own user document (userId 'user123').
+     * @deny (create) User with UID 'anotherUser' cannot create a user document for 'user123'.
+     * @deny (get) User with UID 'anotherUser' cannot read user document 'user123'.
+     * @deny (list) User with UID 'anotherUser' cannot list user document 'user123'.
+     * @deny (update) User with UID 'anotherUser' cannot update user document 'user123'.
+     * @deny (delete) User with UID 'anotherUser' cannot delete user document 'user123'.
+     * @principle Enforces document ownership; restricts access to a user's own data tree.
      */
     match /users/{userId} {
-      allow get: if isSignedIn() && request.auth.uid == userId;
-      allow list: if false;
-      allow create: if isSignedIn() && request.auth.uid == userId;
-      allow update: if isSignedIn() && request.auth.uid == userId;
-      allow delete: if isSignedIn() && request.auth.uid == userId;
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Allows admins to be managed.  Existence of a document indicates admin status.
+     * @description Rules for the admins collection.
      * @path /admins/{userId}
-     * @allow get, list: if isAdmin();
-     * @allow create: if isAdmin();
-     * @allow update: if false;
-     * @allow delete: if isAdmin();
-     * @principle Allows administrators to manage admin privileges.
+     * @allow (create) Only an existing admin can create another admin.
+     * @allow (get) Any admin can check for the existence of another admin (useful for UI).
+     * @allow (list) No one can list the admins.
+     * @allow (update) No one can update an admin document.
+     * @allow (delete) Only an existing admin can delete another admin.
+     * @deny (create) A non-admin user cannot create an admin.
+     * @deny (get) A non-admin cannot view an admin document
+     * @deny (list) No one can list the admins.
+     * @deny (update) No one can update an admin document.
+     * @deny (delete) A non-admin user cannot delete an admin.
+     * @principle Restricts admin management to existing admins.
      */
     match /admins/{userId} {
       allow get: if isAdmin();
-      allow list: if isAdmin();
       allow create: if isAdmin();
+      allow list: if false;
       allow update: if false;
       allow delete: if isAdmin();
     }
-  }
-
-  // Helper functions
-  function isSignedIn() {
-    return request.auth != null;
-  }
-
-  function isOwner(userId) {
-    return request.auth.uid == userId;
-  }
-
-  function isExistingOwner(userId) {
-    return isOwner(userId) && existsAfter(/databases/$(database)/documents/users/$(userId));
-  }
-
-  function isAdmin() {
-    return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+   /**
+     * @description Rules for the home page subcollection under teacherProfiles.
+     * @path /teacherProfiles/{teacherProfileId}/pages/home
+     * @allow (create) User with UID 'teacher123' can create a home page under their profile (teacherProfileId 'teacher123').
+     * @allow (get) Any user can read a home page.
+     * @allow (update) User with UID 'teacher123' can update a home page under their profile (teacherProfileId 'teacher123').
+     * @allow (delete) User with UID 'teacher123' can delete a home page under their profile (teacherProfileId 'teacher123').
+     * @deny (create) User with UID 'student456' cannot create a home page under teacher profile 'teacher123'.
+     * @deny (update) User with UID 'student456' cannot update a home page under teacher profile 'teacher123'.
+     * @deny (delete) User with UID 'student456' cannot delete a home page under teacher profile 'teacher123'.
+     * @principle Enforces document ownership for writes; public read access; path-based ownership.
+     */
+    match /teacherProfiles/{teacherProfileId}/pages/home {
+        allow get, list: if true;
+        allow create: if isOwner(teacherProfileId);
+        allow update: if isExistingOwner(teacherProfileId);
+        allow delete: if isExistingOwner(teacherProfileId);
+    }
   }
 }

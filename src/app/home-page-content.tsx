@@ -33,30 +33,15 @@ export default function HomePageContent({ teacherId }: { teacherId: string }) {
 
   const { data: homePageData, isLoading } = useDoc<HomePage>(homePageDocRef);
 
+  const heroTitle = homePageData?.heroTitle || "Encontre seu Equilíbrio, Respire Fundo.";
+  const heroSubtitle = homePageData?.heroSubtitle || "Transforme sua vida através da prática de Yoga. Aulas para todos os níveis, do iniciante ao avançado.";
+
+
   if (isLoading) {
     return (
       <div className="w-full flex justify-center items-center h-[70vh]">
         <Loader2 className="h-16 w-16 animate-spin" />
       </div>
-    );
-  }
-
-  if (!homePageData) {
-    return (
-        <section className="w-full relative h-[70vh] md:h-[90vh]">
-            <div className="absolute inset-0 bg-gray-200 flex items-center justify-center">
-                <div className="text-center p-4">
-                    <h2 className="text-2xl font-bold text-gray-700">Bem-vindo(a)!</h2>
-                    <p className="text-muted-foreground mt-2">O conteúdo desta página ainda não foi configurado.</p>
-                    <p className="text-muted-foreground text-sm">Acesse o painel de controle para começar a editar.</p>
-                    <Button asChild className="mt-4">
-                        <Link href="/dashboard">
-                            Ir para o Painel
-                        </Link>
-                    </Button>
-                </div>
-            </div>
-        </section>
     );
   }
 
@@ -77,10 +62,10 @@ export default function HomePageContent({ teacherId }: { teacherId: string }) {
         <div className="absolute inset-0 bg-black/30" />
         <div className="relative h-full flex flex-col items-center justify-center text-center text-white p-4">
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-headline leading-tight tracking-tight">
-            {homePageData.heroTitle}
+            {heroTitle}
           </h1>
           <p className="mt-4 max-w-2xl text-lg md:text-xl font-body">
-            {homePageData.heroSubtitle}
+            {heroSubtitle}
           </p>
           <Button asChild size="lg" className="mt-8 transition-transform duration-300 hover:scale-105">
             <Link href="/classes">Comece Agora <ArrowRight className="ml-2 h-5 w-5" /></Link>
@@ -89,7 +74,7 @@ export default function HomePageContent({ teacherId }: { teacherId: string }) {
       </section>
 
       {/* Benefits Section */}
-      {homePageData.benefits && homePageData.benefits.length > 0 && (
+      {homePageData?.benefits && homePageData.benefits.length > 0 && (
         <section className="w-full py-16 lg:py-24 bg-card">
           <div className="container mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 text-center px-4">
             {homePageData.benefits.map((benefit, index) => (
@@ -106,7 +91,7 @@ export default function HomePageContent({ teacherId }: { teacherId: string }) {
       )}
 
        {/* Testimonials Section */}
-       {homePageData.testimonials && homePageData.testimonials.length > 0 && (
+       {homePageData?.testimonials && homePageData.testimonials.length > 0 && (
          <section id="depoimentos" className="w-full py-16 lg:py-24">
             <div className="container mx-auto text-center px-4">
             <h2 className="text-3xl md:text-4xl font-bold mb-12">O que os alunos dizem</h2>

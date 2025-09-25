@@ -38,6 +38,15 @@ const HomePageSchema = z.object({
       closing: z.string(),
       cta: z.string(),
   }).optional(),
+  featuredClasses: z.array(
+    z.object({
+      id: z.number(),
+      title: z.string(),
+      description: z.string(),
+      price: z.string(),
+      imageId: z.string(),
+    })
+  ).optional(),
 });
 
 // Helper to get the full path to the content file

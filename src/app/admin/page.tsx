@@ -52,14 +52,14 @@ export default function AdminPage() {
   
     if (section === 'about') {
       newContent.about = { ...newContent.about, [name]: value };
-    } else if (index !== undefined && field && (section === 'benefits' || section === 'testimonials')) {
-      const sectionArray = newContent[section] as any[];
-      if (sectionArray) {
-        // Create a new array for the state update
-        const newSectionArray = [...sectionArray];
-        newSectionArray[index] = { ...newSectionArray[index], [field]: value };
-        (newContent as any)[section] = newSectionArray;
-      }
+    } else if (index !== undefined && field && (section === 'benefits' || section === 'testimonials' || section === 'featuredClasses')) {
+        const sectionArray = newContent[section] as any[];
+        if (sectionArray) {
+            // Create a new array for the state update
+            const newSectionArray = [...sectionArray];
+            newSectionArray[index] = { ...newSectionArray[index], [field]: value };
+            (newContent as any)[section] = newSectionArray;
+        }
     } else {
       (newContent as any)[name] = value;
     }
@@ -234,6 +234,45 @@ export default function AdminPage() {
                         <Textarea
                             value={testimonial.text}
                             onChange={(e) => handleInputChange(e, 'testimonials', index, 'text')}
+                        />
+                    </div>
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader><CardTitle>Aulas em Destaque</CardTitle></CardHeader>
+            <CardContent className="space-y-6">
+                {content.featuredClasses?.map((cls, index) => (
+                    <div key={cls.id} className="space-y-4 p-4 border rounded-md">
+                    <h3 className="font-semibold">Aula #{index + 1}</h3>
+                    <div>
+                        <Label>Título da Aula</Label>
+                        <Input
+                            value={cls.title}
+                            onChange={(e) => handleInputChange(e, 'featuredClasses', index, 'title')}
+                        />
+                    </div>
+                    <div>
+                        <Label>Descrição</Label>
+                        <Textarea
+                            value={cls.description}
+                            onChange={(e) => handleInputChange(e, 'featuredClasses', index, 'description')}
+                        />
+                    </div>
+                    <div>
+                        <Label>Preço</Label>
+                        <Input
+                            value={cls.price}
+                            onChange={(e) => handleInputChange(e, 'featuredClasses', index, 'price')}
+                        />
+                    </div>
+                     <div>
+                        <Label>ID da Imagem</Label>
+                        <Input
+                            value={cls.imageId}
+                            onChange={(e) => handleInputChange(e, 'featuredClasses', index, 'imageId')}
                         />
                     </div>
                     </div>

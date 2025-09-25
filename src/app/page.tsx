@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import Image from 'next/image';
@@ -39,8 +37,8 @@ const classes = [
   },
 ];
 
-// This is the public-facing profile ID. 
-// The content from this teacher is what all visitors will see.
+// This is the public-facing profile ID for the default content all visitors see.
+// The owner of this profile can edit the content from the dashboard.
 const DEFAULT_TEACHER_ID = "g33uCjDy1CaHqgAmmQ2T3u1LpM72";
 
 export default function Home() {
@@ -89,7 +87,7 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {classes.map((cls) => (
               <Card key={cls.id} className="text-left overflow-hidden transition-transform duration-300 hover:scale-105 hover:shadow-xl">
-                {cls.image && (
+                {cls.image && cls.image.imageUrl && (
                   <Image
                     src={cls.image.imageUrl}
                     alt={cls.image.description}

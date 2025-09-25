@@ -34,13 +34,14 @@ export default function LoginPage() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!auth) return;
     setIsLoading(true);
     initiateEmailSignIn(auth, email, password);
     // The onAuthStateChanged listener in the provider will handle the redirect
     // We can add a timeout to handle login errors later
   };
   
-  if (isUserLoading || user) {
+  if (isUserLoading || (!isUserLoading && user)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-4">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -53,9 +54,9 @@ export default function LoginPage() {
       <Card className="w-full max-w-sm">
         <form onSubmit={handleLogin}>
           <CardHeader>
-            <CardTitle className="text-2xl">Área do Aluno</CardTitle>
+            <CardTitle className="text-2xl">Área do Professor</CardTitle>
             <CardDescription>
-              Acesse sua conta para ver seus conteúdos exclusivos.
+              Acesse seu painel para gerenciar o conteúdo do site.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">

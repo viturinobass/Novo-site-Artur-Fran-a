@@ -85,28 +85,29 @@ export function Header() {
           </div>
           <div className="flex items-center gap-2">
             {user && (
-               <Button asChild size="sm" variant="outline">
-                <Link href="/dashboard">Painel</Link>
-               </Button>
+              pathname.startsWith('/dashboard') ? (
+                 <Button asChild size="sm" variant="outline">
+                  <Link href="/">Ver Site</Link>
+                 </Button>
+              ) : (
+                <Button asChild size="sm">
+                  <Link href="/dashboard">Painel</Link>
+                </Button>
+              )
             )}
-            {user ? (
+            {user && !pathname.startsWith('/dashboard') && (
                <Button variant={isEditing ? 'default' : 'outline'} size="sm" onClick={toggleEditMode}>
                 {isEditing ? <X className="mr-2 h-4 w-4" /> : <Edit className="mr-2 h-4 w-4" />}
                 {isEditing ? 'Sair da Edição' : 'Editar Site'}
               </Button>
-            ) : (
+            )}
+            {!user && (
               <Button asChild size="sm" variant="ghost">
                 <Link href="/login">
                   Área do Professor
                 </Link>
               </Button>
             )}
-            <Button asChild size="sm">
-              <Link href={"/login"}>
-                <User className="mr-2 h-4 w-4" />
-                Área do Aluno
-              </Link>
-            </Button>
           </div>
         </div>
       </div>

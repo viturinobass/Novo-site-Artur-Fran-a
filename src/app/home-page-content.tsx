@@ -13,6 +13,7 @@ import { HomePage } from '@/lib/entities';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const heroImage = PlaceHolderImages.find(p => p.id === "hero-yoga-pose");
+const aboutImage = PlaceHolderImages.find(p => p.id === "teacher-portrait");
 
 const benefitIcons: { [key: string]: React.ElementType } = {
   'Vida e amor': Wind,
@@ -109,6 +110,38 @@ export default function HomePageContent() {
                 )
             })}
           </div>
+        </section>
+      )}
+
+      {/* About Section */}
+      {homePageData.about && (
+        <section id="sobre" className="w-full py-16 lg:py-24">
+            <div className="container mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center px-4">
+            <div className="order-2 md:order-1">
+                <h2 className="text-3xl md:text-4xl font-bold mb-4">{homePageData.about.title}</h2>
+                <p className="mb-4 text-lg text-muted-foreground">
+                {homePageData.about.description}
+                </p>
+                <p className="mb-6 text-muted-foreground">
+                {homePageData.about.closing}
+                </p>
+                <Button asChild variant="outline">
+                <Link href="/about">{homePageData.about.cta} <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                </Button>
+            </div>
+            <div className="order-1 md:order-2 flex justify-center">
+                {aboutImage && (
+                <Image
+                    src={aboutImage.imageUrl}
+                    alt={aboutImage.description}
+                    width={400}
+                    height={400}
+                    className="rounded-full aspect-square object-cover shadow-lg"
+                    data-ai-hint={aboutImage.imageHint}
+                />
+                )}
+            </div>
+            </div>
         </section>
       )}
 

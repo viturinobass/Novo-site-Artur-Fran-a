@@ -35,7 +35,13 @@
         "text": "O ambiente é incrível e as práticas são revigorantes. É o melhor investimento que fiz para minha saúde mental e física.",
         "avatar": "https://i.pravatar.cc/150?u=a042581f4e29026704f"
       }
-    ]
+    ],
+    "about": {
+      "title": "Professor Arthur",
+      "description": "Há mais de 15 anos no ramo",
+      "closing": "Agradeço a sua atenção. ",
+      "cta": "Confira mais sobre minha história"
+    }
   },
   "about": {
     "title": "Sobre a Professora",

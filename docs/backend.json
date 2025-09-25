@@ -250,6 +250,57 @@
         "username",
         "role"
       ]
+    },
+    "HomePage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "HomePage",
+      "type": "object",
+      "description": "Represents the editable content of the home page.",
+      "properties": {
+        "teacherProfileId": {
+          "type": "string",
+          "description": "Reference to the owner teacher."
+        },
+        "heroTitle": {
+          "type": "string",
+          "description": "Main title in the hero section."
+        },
+        "heroSubtitle": {
+          "type": "string",
+          "description": "Subtitle text in the hero section."
+        },
+        "benefits": {
+          "type": "array",
+          "description": "List of benefits to display on the page.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "description": { "type": "string" },
+              "icon": { "type": "string", "description": "Lucide icon name (e.g., 'Wind')" }
+            },
+            "required": ["title", "description", "icon"]
+          }
+        },
+        "testimonials": {
+          "type": "array",
+          "description": "List of student testimonials.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "text": { "type": "string" },
+              "avatar": { "type": "string", "format": "uri" }
+            },
+            "required": ["name", "text"]
+          }
+        }
+      },
+      "required": [
+        "teacherProfileId",
+        "heroTitle",
+        "heroSubtitle"
+      ]
     }
   },
   "auth": {
@@ -383,8 +434,24 @@
             }
           ]
         }
+      },
+      {
+        "path": "teacherProfiles/{teacherProfileId}/pages/home",
+        "definition": {
+          "entityName": "HomePage",
+          "schema": {
+            "$ref": "#/backend/entities/HomePage"
+          },
+          "description": "Stores the content for the home page associated with a specific teacher. This is a singleton document per teacher.",
+          "params": [
+            {
+              "name": "teacherProfileId",
+              "description": "The unique ID of the teacher's profile."
+            }
+          ]
+        }
       }
     ],
-    "reasoning": "This Firestore structure prioritizes authorization independence and simplifies security rules for the Zenith Yoga platform, especially concerning the new teacher content editing panel.  We use structural segregation to isolate teacher-owned data. All content is stored under the teacher's profile to ensure clear ownership. Access to create, update, and delete is restricted to the teacher's user ID. This eliminates the need for complex `get()` calls in security rules, thus supporting atomic operations.  The TeacherProfile documents are stored in a top-level `teacherProfiles` collection. Portfolio items, content articles, and yoga classes are stored as subcollections under the teacher profile document. This structure inherently supports QAPs as list operations are scoped to a teacher's owned data.  An `admins` collection is added to store the UIDs of admin users. The existence of a document with the user's UID in this collection grants admin privileges to edit any content.\n\n**Authorization Independence:** Achieved by placing all editable content (PortfolioItem, ContentArticle, YogaClass) within the `teacherProfiles/{teacherProfileId}` hierarchy. Teacher ownership is implicit in the path. The `admins` collection allows bypassing teacher ownership restrictions, granting full access to the specified users.\n\n**QAPs Support:** The structure allows secure listing of resources.  For example, listing all `ContentArticle` instances is restricted to the articles owned by specific teachers, enforcing that teachers can only read their own content. Admin users can list any content."
+    "reasoning": "This Firestore structure prioritizes authorization independence and simplifies security rules for the Zenith Yoga platform, especially concerning the new teacher content editing panel.  We use structural segregation to isolate teacher-owned data. All content is stored under the teacher's profile to ensure clear ownership. Access to create, update, and delete is restricted to the teacher's user ID. This eliminates the need for complex `get()` calls in security rules, thus supporting atomic operations.  The TeacherProfile documents are stored in a top-level `teacherProfiles` collection. Portfolio items, content articles, and yoga classes are stored as subcollections under the teacher profile document. This structure inherently supports QAPs as list operations are scoped to a teacher's owned data.  An `admins` collection is added to store the UIDs of admin users. The existence of a document with the user's UID in this collection grants admin privileges to edit any content. A new singleton document for HomePage content is added under each teacher's profile, allowing them to manage their own landing page content.\n\n**Authorization Independence:** Achieved by placing all editable content (PortfolioItem, ContentArticle, YogaClass, HomePage) within the `teacherProfiles/{teacherProfileId}` hierarchy. Teacher ownership is implicit in the path. The `admins` collection allows bypassing teacher ownership restrictions, granting full access to the specified users.\n\n**QAPs Support:** The structure allows secure listing of resources.  For example, listing all `ContentArticle` instances is restricted to the articles owned by specific teachers, enforcing that teachers can only read their own content. Admin users can list any content."
   }
 }

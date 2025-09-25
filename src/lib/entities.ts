@@ -54,3 +54,19 @@ export interface User {
     teacherProfileId?: string; // Reference to TeacherProfile, if the user is a teacher.
     studentId?: string; // Reference to Student, if the user is a student.
 }
+
+export interface HomePage {
+    teacherProfileId: string; // Reference to the owner teacher.
+    heroTitle: string; // Main title in the hero section.
+    heroSubtitle: string; // Subtitle text in the hero section.
+    benefits?: {
+        title: string;
+        description: string;
+        icon: string; // Lucide icon name (e.g., 'Wind')
+    }[]; // List of benefits to display on the page.
+    testimonials?: {
+        name: string;
+        text: string;
+        avatar?: string;
+    }[]; // List of student testimonials.
+}

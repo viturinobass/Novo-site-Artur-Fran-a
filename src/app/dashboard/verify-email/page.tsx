@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -47,9 +48,14 @@ export default function VerifyEmailPage() {
   const handleCheckVerification = async () => {
     if (!user) return;
     setIsChecking(true);
-    // Recarrega as informações do usuário para obter o status de verificação mais recente
+    
+    // 1. Recarrega os dados do usuário do Firebase Auth
     await user.reload();
-    // A verificação no useEffect cuidará do redirecionamento
+
+    // 2. Força a atualização do token de identidade para obter o novo status `email_verified`
+    await user.getIdToken(true);
+    
+    // 3. Verifica o status atualizado
     if (user.emailVerified) {
       toast({
         title: 'E-mail Verificado!',

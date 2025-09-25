@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Loader2, Trash2 } from 'lucide-react';
+import { PlusCircle, Loader2, Trash2, Youtube } from 'lucide-react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -19,6 +19,25 @@ import { collection, doc } from 'firebase/firestore';
 import type { PortfolioItem } from '@/lib/entities';
 import { PortfolioForm } from './portfolio-form';
 
+function getYoutubeThumbnail(url: string): string {
+    try {
+        const videoId = new URL(url).searchParams.get('v');
+        if (videoId) {
+            return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+        }
+        // Handle youtu.be links
+        const shortUrlMatch = url.match(/youtu\.be\/([^?]+)/);
+        if(shortUrlMatch && shortUrlMatch[1]) {
+            return `https://img.youtube.com/vi/${shortUrlMatch[1]}/hqdefault.jpg`;
+        }
+    } catch (e) {
+        // Invalid URL, return a placeholder
+        return 'https://placehold.co/600x400/e2e8f0/e2e8f0';
+    }
+    return 'https://placehold.co/600x400/e2e8f0/e2e8f0'; // Fallback for URLs without 'v' param
+}
+
+
 export default function PortfolioPage() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -29,9 +48,11 @@ export default function PortfolioPage() {
   const [itemToDelete, setItemToDelete] = useState<PortfolioItem | null>(null);
 
   const portfolioQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return collection(firestore, 'teacherProfiles', user.uid, 'portfolioItems');
-  }, [firestore, user]);
+    // For now, allow direct access without user check
+    if (!firestore) return null;
+    const teacherUid = 'g33uCjDy1CaHqgAmmQ2T3u1LpM72'; // Default teacher for now
+    return collection(firestore, 'teacherProfiles', teacherUid, 'portfolioItems');
+  }, [firestore]);
 
   const { data: portfolioItems, isLoading } = useCollection<PortfolioItem>(portfolioQuery);
 
@@ -51,24 +72,35 @@ export default function PortfolioPage() {
   };
 
   const handleDeleteConfirm = () => {
-    if (itemToDelete && user && firestore) {
-      const docRef = doc(firestore, 'teacherProfiles', user.uid, 'portfolioItems', itemToDelete.id);
+    // Allow direct access without user check for now
+    if (itemToDelete && firestore) {
+      const teacherUid = 'g33uCjDy1CaHqgAmmQ2T3u1LpM72'; // Default teacher
+      const docRef = doc(firestore, 'teacherProfiles', teacherUid, 'portfolioItems', itemToDelete.id);
       deleteDocumentNonBlocking(docRef);
     }
     setDeleteDialogOpen(false);
     setItemToDelete(null);
   };
 
-  const renderCard = (item: PortfolioItem) => (
+  const renderCard = (item: PortfolioItem) => {
+    const isVideo = item.mediaType === 'video';
+    const mediaUrl = isVideo ? getYoutubeThumbnail(item.mediaUrl) : item.mediaUrl;
+
+    return (
      <Card key={item.id} className="group relative overflow-hidden">
         <CardContent className="p-0">
-            <div className="relative aspect-square w-full">
+            <div className="relative aspect-video w-full">
                 <Image
-                    src={item.mediaUrl}
+                    src={mediaUrl}
                     alt={item.title}
                     fill
                     className="object-cover rounded-t-lg transition-transform group-hover:scale-105"
                 />
+                 {isVideo && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                        <Youtube className="h-12 w-12 text-white/80" />
+                    </div>
+                )}
             </div>
             <div className="p-4">
                 <p className="text-sm font-medium truncate">{item.title}</p>
@@ -84,7 +116,8 @@ export default function PortfolioPage() {
             </div>
         </CardContent>
     </Card>
-  )
+    );
+  }
 
   return (
     <>

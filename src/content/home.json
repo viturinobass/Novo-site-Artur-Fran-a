@@ -1,7 +1,7 @@
 {
   "homePage": {
-    "heroTitle": "Encontre seu Equilíbrio, Respire Fundo.",
-    "heroSubtitle": "Transforme sua vida através da prática de Yoga. Aulas para todos os níveis, do iniciante ao avançado.",
+    "heroTitle": "O melhor do Yoga comigo",
+    "heroSubtitle": "Mude a sua vida com o Yoga",
     "benefits": [
       {
         "icon": "Wind",
@@ -54,7 +54,10 @@
       "description": "Uma introdução gentil à prática de Yoga, focada em posturas fundamentais e respiração.",
       "price": "R$ 49,90",
       "imageId": "class-beginners",
-      "tags": ["Iniciante", "Hatha"]
+      "tags": [
+        "Iniciante",
+        "Hatha"
+      ]
     },
     {
       "id": 2,
@@ -62,7 +65,10 @@
       "description": "Uma aula dinâmica que sincroniza movimento e respiração para um fluxo contínuo de posturas.",
       "price": "R$ 59,90",
       "imageId": "class-vinyasa",
-      "tags": ["Intermediário", "Vinyasa"]
+      "tags": [
+        "Intermediário",
+        "Vinyasa"
+      ]
     },
     {
       "id": 3,
@@ -70,7 +76,10 @@
       "description": "Aprenda técnicas de meditação para acalmar a mente, reduzir o estresse e cultivar a presença.",
       "price": "R$ 39,90",
       "imageId": "class-meditation",
-      "tags": ["Todos os Níveis", "Meditação"]
+      "tags": [
+        "Todos os Níveis",
+        "Meditação"
+      ]
     }
   ],
   "cta": {

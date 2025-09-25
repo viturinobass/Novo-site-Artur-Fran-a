@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useAuth, useUser, initiateEmailSignIn } from '@/firebase';
 import { Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -24,6 +25,7 @@ export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!isUserLoading && user) {
@@ -37,9 +39,14 @@ export default function LoginPage() {
     setIsLoading(true);
     initiateEmailSignIn(auth, email, password)
       .catch((error) => {
-        // Basic error handling for now
         console.error("Login failed:", error);
-        alert("Falha no login. Verifique seu e-mail e senha.");
+        toast({
+          variant: "destructive",
+          title: "Falha no login",
+          description: "Verifique seu e-mail e senha e tente novamente.",
+        });
+      })
+      .finally(() => {
         setIsLoading(false);
       });
   };

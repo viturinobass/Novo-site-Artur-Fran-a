@@ -56,7 +56,6 @@ export interface User {
 }
 
 export interface HomePage {
-    teacherProfileId: string; // Reference to the owner teacher.
     heroTitle: string; // Main title in the hero section.
     heroSubtitle: string; // Subtitle text in the hero section.
     benefits?: {

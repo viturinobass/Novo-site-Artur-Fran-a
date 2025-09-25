@@ -14,6 +14,7 @@ import { doc } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Loader2, Trash2, PlusCircle } from 'lucide-react';
 import type { HomePage } from '@/lib/entities';
+import { useToast } from '@/hooks/use-toast';
 
 const benefitSchema = z.object({
   icon: z.string().min(1, "Ícone é obrigatório."),
@@ -38,10 +39,10 @@ type HomePageFormData = z.infer<typeof homePageFormSchema>;
 
 export default function HomePageEditor() {
   const firestore = useFirestore();
+  const { toast } = useToast();
 
   const homePageDocRef = useMemoFirebase(() => {
     if (!firestore) return null;
-    // Edit the public home page content directly
     return doc(firestore, 'publicContent', 'homePage');
   }, [firestore]);
 
@@ -79,14 +80,12 @@ export default function HomePageEditor() {
 
   const onSubmit: SubmitHandler<HomePageFormData> = (data) => {
     if (!homePageDocRef) return;
-    
-    const dataToSave = {
-        ...data,
-        teacherProfileId: 'public', // Indicate this is public content
-    };
 
-    setDocumentNonBlocking(homePageDocRef, dataToSave, { merge: true });
-    // TODO: Add a toast notification for success
+    setDocumentNonBlocking(homePageDocRef, data, { merge: true });
+    toast({
+      title: "Sucesso!",
+      description: "A página inicial foi atualizada.",
+    });
   };
 
   if (isLoadingData) {

@@ -17,6 +17,7 @@ import Link from "next/link";
 import { useAuth, useUser } from '@/firebase';
 import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function SignupPage() {
   const [name, setName] = useState('');
@@ -26,6 +27,7 @@ export default function SignupPage() {
   const router = useRouter();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!isUserLoading && user) {
@@ -35,12 +37,24 @@ export default function SignupPage() {
 
   const handleSignup = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!auth) return;
     setIsLoading(true);
-    initiateEmailSignUp(auth, email, password);
-    // The onAuthStateChanged listener will handle the redirect after signup.
+    initiateEmailSignUp(auth, email, password)
+    .catch((error) => {
+        console.error("Signup failed:", error);
+        toast({
+          variant: "destructive",
+          title: "Falha no cadastro",
+          description: error.message || "Não foi possível criar a conta. Tente novamente.",
+        });
+    })
+    .finally(() => {
+        setIsLoading(false);
+    });
+    // The onAuthStateChanged listener will handle the redirect after successful signup.
   };
 
-  if (isUserLoading || user) {
+  if (isUserLoading || (!isUserLoading && user)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-4">
         <Loader2 className="h-8 w-8 animate-spin" />

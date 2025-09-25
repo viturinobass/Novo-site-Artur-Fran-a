@@ -27,6 +27,7 @@ import {
   Home,
 } from "lucide-react";
 import { signOut } from "firebase/auth";
+import { useEffect } from "react";
 
 export default function DashboardLayout({
   children,
@@ -84,6 +85,7 @@ export default function DashboardLayout({
   
   // This effect handles redirection if the user is not authenticated
   useEffect(() => {
+    // Only check for redirection after the initial loading is complete
     if (!isUserLoading && !user) {
       router.push('/login');
     }

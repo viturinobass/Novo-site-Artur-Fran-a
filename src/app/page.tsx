@@ -9,7 +9,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ArrowRight, Heart, Video, Wind } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import HomePageContent from './home-page-content';
-import { useUser } from '@/firebase';
 
 const heroImage = PlaceHolderImages.find(p => p.id === "hero-yoga-pose");
 const aboutImage = PlaceHolderImages.find(p => p.id === "teacher-portrait");
@@ -41,19 +40,15 @@ const classes = [
   },
 ];
 
+// This is the public-facing profile ID. 
+// The content from this teacher is what all visitors will see.
 const DEFAULT_TEACHER_ID = "g33uCjDy1CaHqgAmmQ2T3u1LpM72";
 
 export default function Home() {
-  const { user } = useUser();
-
-  // Use the logged-in user's ID if they are a teacher, otherwise use the default.
-  // This allows teachers to see their own content on the homepage while logged in.
-  // In a real multi-tenant app, the ID would come from the domain.
-  const teacherId = user?.uid || DEFAULT_TEACHER_ID;
 
   return (
     <div className="flex flex-col items-center">
-      <HomePageContent teacherId={teacherId} />
+      <HomePageContent teacherId={DEFAULT_TEACHER_ID} />
 
       {/* About Section */}
       <section id="sobre" className="w-full py-16 lg:py-24">

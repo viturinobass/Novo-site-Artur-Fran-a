@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   SidebarProvider,
   Sidebar,
@@ -14,14 +14,18 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Logo } from "@/components/icons/logo";
-import { Button } from "@/components/ui/button";
+import { useAuth, useUser } from "@/firebase";
 import {
   LayoutDashboard,
   LogOut,
   Settings,
   Sparkles,
   Video,
+  Loader2,
+  FileText,
+  Book,
 } from "lucide-react";
+import { signOut } from "firebase/auth";
 
 export default function DashboardLayout({
   children,
@@ -29,6 +33,14 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/login');
+  };
 
   const menuItems = [
     {
@@ -38,8 +50,18 @@ export default function DashboardLayout({
     },
     {
       href: "/dashboard/classes",
-      label: "Minhas Aulas",
+      label: "Aulas",
       icon: Video,
+    },
+    {
+      href: "/dashboard/articles",
+      label: "Artigos",
+      icon: FileText,
+    },
+    {
+      href: "/dashboard/portfolio",
+      label: "Portfólio",
+      icon: Book,
     },
     {
       href: "/dashboard/recommendations",
@@ -52,6 +74,19 @@ export default function DashboardLayout({
       icon: Settings,
     },
   ];
+  
+  if (isUserLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    router.push('/login');
+    return null;
+  }
 
   return (
     <SidebarProvider>
@@ -81,19 +116,21 @@ export default function DashboardLayout({
           <SidebarFooter>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip={{ children: "Sair" }}>
-                  <Link href="/">
-                    <LogOut />
-                    <span>Sair</span>
-                  </Link>
+                <SidebarMenuButton onClick={handleLogout} tooltip={{ children: "Sair" }}>
+                  <LogOut />
+                  <span>Sair</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarFooter>
         </Sidebar>
         <main className="flex-1 p-4 md:p-8 overflow-auto">
-          <div className="md:hidden mb-4">
+          <div className="md:hidden mb-4 flex justify-between items-center">
             <SidebarTrigger/>
+            <p className="text-sm text-muted-foreground">{user.email}</p>
+          </div>
+          <div className="hidden md:flex justify-end items-center mb-4">
+             <p className="text-sm text-muted-foreground">Logado como: {user.email}</p>
           </div>
           {children}
         </main>

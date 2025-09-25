@@ -84,6 +84,11 @@ export function Header() {
             </Link>
           </div>
           <div className="flex items-center gap-2">
+            {user && (
+               <Button asChild size="sm" variant="outline">
+                <Link href="/dashboard">Painel</Link>
+               </Button>
+            )}
             {user ? (
                <Button variant={isEditing ? 'default' : 'outline'} size="sm" onClick={toggleEditMode}>
                 {isEditing ? <X className="mr-2 h-4 w-4" /> : <Edit className="mr-2 h-4 w-4" />}
@@ -97,9 +102,9 @@ export function Header() {
               </Button>
             )}
             <Button asChild size="sm">
-              <Link href={user ? "/dashboard" : "/login"}>
+              <Link href={"/login"}>
                 <User className="mr-2 h-4 w-4" />
-                {user ? 'Painel' : 'Área do Aluno'}
+                Área do Aluno
               </Link>
             </Button>
           </div>

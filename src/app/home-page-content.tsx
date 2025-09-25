@@ -3,14 +3,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import * as LucideIcons from 'lucide-react';
 import { Wind } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import type { HomePage } from '@/lib/entities';
+import content from '@/content/home.json';
 
 
 const heroImage = PlaceHolderImages.find(p => p.id === "hero-yoga-pose");
@@ -25,63 +24,8 @@ const Icon = ({ name, className }: { name: string; className: string }) => {
 
 
 export default function HomePageContent() {
-  
-  // Hardcoded data since there's no backend to edit it from
-  const [homePageData, setHomePageData] = useState<HomePage | null>({
-    heroTitle: "Encontre seu Equilíbrio, Respire Fundo.",
-    heroSubtitle: "Transforme sua vida através da prática de Yoga. Aulas para todos os níveis, do iniciante ao avançado.",
-    benefits: [
-        {
-            icon: "Wind",
-            title: "Corpo e Mente",
-            description: "Fortaleça seu corpo, acalme sua mente e encontre um novo nível de bem-estar e consciência."
-        },
-        {
-            icon: "Heart",
-            title: "Paz Interior",
-            description: "Nossas práticas de meditação e respiração guiada ajudam a reduzir o estresse e a ansiedade do dia a dia."
-        },
-        {
-            icon: "Sparkles",
-            title: "Comunidade",
-            description: "Junte-se a uma comunidade acolhedora de pessoas que compartilham o amor pelo Yoga e pelo autocuidado."
-        }
-    ],
-    testimonials: [
-        {
-            name: "Juliana S.",
-            text: "As aulas transformaram minha rotina. Encontrei uma paz e uma força que não sabia que tinha. Sou muito grata!",
-            avatar: "https://i.pravatar.cc/150?u=a042581f4e29026704d"
-        },
-        {
-            name: "Marcos P.",
-            text: "Nunca pensei que Yoga fosse para mim, mas a didática e a paciência da professora me conquistaram. Recomendo!",
-            avatar: "https://i.pravatar.cc/150?u=a042581f4e29026704e"
-        },
-        {
-            name: "Ana L.",
-            text: "O ambiente é incrível e as práticas são revigorantes. É o melhor investimento que fiz para minha saúde mental e física.",
-            avatar: "https://i.pravatar.cc/150?u=a042581f4e29026704f"
-        }
-    ]
-  });
-  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    // Simulate data loading
-    setTimeout(() => {
-        setIsLoading(false);
-    }, 500)
-  }, [])
-
-
-  if (isLoading) {
-    return (
-      <div className="w-full flex justify-center items-center h-[70vh]">
-        <Loader2 className="h-16 w-16 animate-spin" />
-      </div>
-    );
-  }
+  const homePageData = content.homePage;
 
   return (
     <>
@@ -130,7 +74,7 @@ export default function HomePageContent() {
 
        {/* Testimonials Section */}
        {homePageData?.testimonials && homePageData.testimonials.length > 0 && (
-         <section id="depoimentos" className="w-full py-16 lg:py-24">
+         <section id="depoimentos" className="w-full py-16 lg-py-24">
             <div className="container mx-auto text-center px-4">
             <h2 className="text-3xl md:text-4xl font-bold mb-12">O que os alunos dizem</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

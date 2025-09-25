@@ -1,0 +1,80 @@
+{
+  "homePage": {
+    "heroTitle": "Encontre seu Equilíbrio, Respire Fundo.",
+    "heroSubtitle": "Transforme sua vida através da prática de Yoga. Aulas para todos os níveis, do iniciante ao avançado.",
+    "benefits": [
+      {
+        "icon": "Wind",
+        "title": "Corpo e Mente",
+        "description": "Fortaleça seu corpo, acalme sua mente e encontre um novo nível de bem-estar e consciência."
+      },
+      {
+        "icon": "Heart",
+        "title": "Paz Interior",
+        "description": "Nossas práticas de meditação e respiração guiada ajudam a reduzir o estresse e a ansiedade do dia a dia."
+      },
+      {
+        "icon": "Sparkles",
+        "title": "Comunidade",
+        "description": "Junte-se a uma comunidade acolhedora de pessoas que compartilham o amor pelo Yoga e pelo autocuidado."
+      }
+    ],
+    "testimonials": [
+      {
+        "name": "Juliana S.",
+        "text": "As aulas transformaram minha rotina. Encontrei uma paz e uma força que não sabia que tinha. Sou muito grata!",
+        "avatar": "https://i.pravatar.cc/150?u=a042581f4e29026704d"
+      },
+      {
+        "name": "Marcos P.",
+        "text": "Nunca pensei que Yoga fosse para mim, mas a didática e a paciência da professora me conquistaram. Recomendo!",
+        "avatar": "https://i.pravatar.cc/150?u=a042581f4e29026704e"
+      },
+      {
+        "name": "Ana L.",
+        "text": "O ambiente é incrível e as práticas são revigorantes. É o melhor investimento que fiz para minha saúde mental e física.",
+        "avatar": "https://i.pravatar.cc/150?u=a042581f4e29026704f"
+      }
+    ]
+  },
+  "about": {
+    "title": "Sobre a Professora",
+    "description": "Com mais de 10 anos de jornada no Yoga, minha missão é guiar você em uma jornada de autoconhecimento e bem-estar. Minha abordagem integra a sabedoria ancestral do Yoga com uma visão moderna e acessível.",
+    "closing": "Acredito que o Yoga é uma ferramenta poderosa para todos, independentemente da idade ou flexibilidade. Vamos praticar juntos?",
+    "cta": "Conheça Minha Trajetória"
+  },
+  "classes": {
+    "title": "Explore Nossas Aulas",
+    "description": "Oferecemos uma variedade de aulas para todos os níveis, desde iniciantes curiosos até praticantes avançados."
+  },
+  "featuredClasses": [
+    {
+      "id": 1,
+      "title": "Yoga para Iniciantes",
+      "description": "Uma introdução gentil à prática de Yoga, focada em posturas fundamentais e respiração.",
+      "price": "R$ 49,90",
+      "imageId": "class-beginners",
+      "tags": ["Iniciante", "Hatha"]
+    },
+    {
+      "id": 2,
+      "title": "Vinyasa Flow Energizante",
+      "description": "Uma aula dinâmica que sincroniza movimento e respiração para um fluxo contínuo de posturas.",
+      "price": "R$ 59,90",
+      "imageId": "class-vinyasa",
+      "tags": ["Intermediário", "Vinyasa"]
+    },
+    {
+      "id": 3,
+      "title": "Meditação e Mindfulness",
+      "description": "Aprenda técnicas de meditação para acalmar a mente, reduzir o estresse e cultivar a presença.",
+      "price": "R$ 39,90",
+      "imageId": "class-meditation",
+      "tags": ["Todos os Níveis", "Meditação"]
+    }
+  ],
+  "cta": {
+    "title": "Pronto para começar sua jornada?",
+    "description": "Junte-se à nossa comunidade e descubra os benefícios transformadores do Yoga."
+  }
+}

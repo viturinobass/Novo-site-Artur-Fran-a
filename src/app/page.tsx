@@ -7,35 +7,13 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { ArrowRight } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import HomePageContent from './home-page-content';
+import content from '@/content/home.json';
 
 const aboutImage = PlaceHolderImages.find(p => p.id === "teacher-portrait");
-
-const classes = [
-  {
-    id: 1,
-    title: "Yoga para Iniciantes",
-    description: "Uma introdução gentil à prática de Yoga, focada em posturas fundamentais e respiração.",
-    price: "R$ 49,90",
-    image: PlaceHolderImages.find(p => p.id === "class-beginners"),
-    tags: ["Iniciante", "Hatha"],
-  },
-  {
-    id: 2,
-    title: "Vinyasa Flow Energizante",
-    description: "Uma aula dinâmica que sincroniza movimento e respiração para um fluxo contínuo de posturas.",
-    price: "R$ 59,90",
-    image: PlaceHolderImages.find(p => p.id === "class-vinyasa"),
-    tags: ["Intermediário", "Vinyasa"],
-  },
-  {
-    id: 3,
-    title: "Meditação e Mindfulness",
-    description: "Aprenda técnicas de meditação para acalmar a mente, reduzir o estresse e cultivar a presença.",
-    price: "R$ 39,90",
-    image: PlaceHolderImages.find(p => p.id === "class-meditation"),
-    tags: ["Todos os Níveis", "Meditação"],
-  },
-];
+const classes = content.featuredClasses.map(cls => ({
+  ...cls,
+  image: PlaceHolderImages.find(p => p.id === cls.imageId)
+}));
 
 export default function Home() {
 
@@ -47,15 +25,15 @@ export default function Home() {
       <section id="sobre" className="w-full py-16 lg:py-24">
         <div className="container mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center px-4">
           <div className="order-2 md:order-1">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Sobre a Professora</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">{content.about.title}</h2>
             <p className="mb-4 text-lg text-muted-foreground">
-              Com mais de 10 anos de jornada no Yoga, minha missão é guiar você em uma jornada de autoconhecimento e bem-estar. Minha abordagem integra a sabedoria ancestral do Yoga com uma visão moderna e acessível.
+              {content.about.description}
             </p>
             <p className="mb-6 text-muted-foreground">
-              Acredito que o Yoga é uma ferramenta poderosa para todos, independentemente da idade ou flexibilidade. Vamos praticar juntos?
+              {content.about.closing}
             </p>
             <Button asChild variant="outline">
-              <Link href="/about">Conheça Minha Trajetória <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              <Link href="/about">{content.about.cta} <ArrowRight className="ml-2 h-4 w-4" /></Link>
             </Button>
           </div>
           <div className="order-1 md:order-2 flex justify-center">
@@ -76,9 +54,9 @@ export default function Home() {
       {/* Classes Section */}
       <section id="aulas" className="w-full py-16 lg:py-24 bg-card">
         <div className="container mx-auto text-center px-4">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Explore Nossas Aulas</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">{content.classes.title}</h2>
           <p className="max-w-3xl mx-auto mb-12 text-lg text-muted-foreground">
-            Oferecemos uma variedade de aulas para todos os níveis, desde iniciantes curiosos até praticantes avançados.
+            {content.classes.description}
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {classes.map((cls) => (
@@ -117,9 +95,9 @@ export default function Home() {
       {/* CTA Section */}
       <section id="contato" className="w-full py-16 lg:py-24 bg-primary text-primary-foreground">
         <div className="container mx-auto text-center px-4">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Pronto para começar sua jornada?</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">{content.cta.title}</h2>
           <p className="max-w-2xl mx-auto mb-8 text-lg">
-            Junte-se à nossa comunidade e descubra os benefícios transformadores do Yoga.
+            {content.cta.description}
           </p>
           <div className="flex justify-center gap-4">
             <Button asChild size="lg" variant="outline" className="border-background text-background hover:bg-background/10 hover:text-background">

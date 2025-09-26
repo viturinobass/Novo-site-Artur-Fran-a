@@ -90,6 +90,20 @@ export default function AdminPage() {
 
     reader.readAsDataURL(file);
   };
+
+  const handleHeroImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!content || !e.target.files || e.target.files.length === 0) return;
+
+    const file = e.target.files[0];
+    const reader = new FileReader();
+
+    reader.onloadend = () => {
+      const base64String = reader.result as string;
+      setContent({ ...content, heroImageUrl: base64String });
+    };
+
+    reader.readAsDataURL(file);
+  };
   
   
   const handleSave = async () => {
@@ -164,6 +178,25 @@ export default function AdminPage() {
                 value={content.heroSubtitle}
                 onChange={(e) => handleInputChange(e, 'heroSubtitle')}
               />
+            </div>
+            <div className="space-y-2">
+                <Label>Imagem de Capa</Label>
+                {content.heroImageUrl && (
+                    <div className='relative w-full h-48'>
+                    <Image
+                        src={content.heroImageUrl}
+                        alt="Imagem de capa atual"
+                        fill
+                        className="object-cover rounded-md border"
+                    />
+                    </div>
+                )}
+                <Input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleHeroImageUpload}
+                    className="file:text-primary-foreground file:bg-primary"
+                />
             </div>
           </CardContent>
         </Card>

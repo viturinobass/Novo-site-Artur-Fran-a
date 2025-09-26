@@ -14,7 +14,7 @@ import { HomePage } from '@/lib/entities';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
-const heroImage = PlaceHolderImages.find(p => p.id === "hero-yoga-pose");
+
 const aboutImage = PlaceHolderImages.find(p => p.id === "teacher-portrait");
 
 const benefitIcons: { [key: string]: React.ElementType } = {
@@ -71,14 +71,14 @@ export default function HomePageContent() {
     <>
       {/* Hero Section */}
       <section className="w-full relative h-[70vh] md:h-[90vh]">
-        {heroImage && (
+        {homePageData.heroImageUrl && (
           <Image
-            src={heroImage.imageUrl}
-            alt={heroImage.description}
+            src={homePageData.heroImageUrl}
+            alt="Woman in a yoga pose on a mountain at sunrise"
             fill
             className="object-cover object-center"
             priority
-            data-ai-hint={heroImage.imageHint}
+            data-ai-hint="yoga sunrise"
           />
         )}
         <div className="absolute inset-0 bg-black/30" />

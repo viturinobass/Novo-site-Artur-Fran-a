@@ -19,6 +19,7 @@ import { HomePage } from '@/lib/entities';
 const HomePageSchema = z.object({
   heroTitle: z.string(),
   heroSubtitle: z.string(),
+  heroImageUrl: z.string().optional(),
   benefits: z.array(
     z.object({
       title: z.string(),
@@ -124,5 +125,3 @@ const updateHomePageContentFlow = ai.defineFlow(
     }
   }
 );
-
-    

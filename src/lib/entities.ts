@@ -59,6 +59,7 @@ export interface User {
 export interface HomePage {
     heroTitle: string; // Main title in the hero section.
     heroSubtitle: string; // Subtitle text in the hero section.
+    heroImageUrl?: string; // URL for the hero background image.
     benefits?: {
         title: string;
         description: string;
@@ -90,5 +91,3 @@ export interface HomePage {
         description: string;
     };
 }
-
-    

@@ -1,11 +1,11 @@
 
 {
-  "heroTitle": "O melhor do Yoga comigo",
-  "heroSubtitle": "Mude a sua vida com o Yoga",
+  "heroTitle": "Encontre Seu Equilíbrio, Sua Calma, Seu Yoga",
+  "heroSubtitle": "Aulas de Yoga para todos os níveis, focadas em bem-estar, consciência corporal e paz interior. Junte-se a nós e transforme sua vida.",
   "benefits": [
     {
-      "title": "Vida e amor",
-      "description": "sempre faça aulas com práticas de alto nivel"
+      "title": "Corpo e Mente",
+      "description": "Aumente sua flexibilidade, força e equilíbrio enquanto acalma sua mente e encontra o foco."
     },
     {
       "title": "Paz Interior",
@@ -34,14 +34,14 @@
     }
   ],
   "about": {
-    "title": "Professor Arthur",
-    "description": "Há mais de 15 anos no ramo",
-    "closing": "Agradeço a sua atenção. ",
-    "cta": "Confira mais sobre minha história"
+    "title": "Uma Jornada de Autocuidado",
+    "description": "Minha paixão pelo Yoga vai além das posturas. É sobre criar um espaço seguro para cada aluno explorar seu próprio corpo, mente e espírito. Com mais de 10 anos de prática e múltiplos certificados, meu objetivo é guiar você em uma jornada de bem-estar e autoconhecimento.",
+    "closing": "Espero compartilhar essa jornada com você.",
+    "cta": "Conheça Minha História"
   },
   "classes": {
     "title": "Explore Nossas Aulas",
-    "description": "Oferecemos uma variedade de aulas para todos os níveis, desde iniciantes curiosos até praticantes avançados."
+    "description": "Oferecemos uma variedade de aulas para todos os níveis, desde iniciantes curiosos até praticantes avançados. Encontre a prática perfeita para o seu momento."
   },
   "featuredClasses": [
     {
@@ -49,39 +49,25 @@
       "title": "Yoga para Iniciantes",
       "description": "Uma introdução gentil à prática de Yoga, focada em posturas fundamentais e respiração.",
       "price": "R$ 49,90",
-      "imageId": "class-beginners",
-      "tags": [
-        "Iniciante",
-        "Hatha"
-      ]
+      "imageUrl": "https://images.unsplash.com/photo-1644612105654-b6b0a941ecde?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx5b2dhJTIwY2xhc3N8ZW58MHx8fHwxNzU4NzA2OTY1fDA&ixlib=rb-4.1.0&q=80&w=1080"
     },
     {
       "id": 2,
       "title": "Vinyasa Flow Energizante",
       "description": "Uma aula dinâmica que sincroniza movimento e respiração para um fluxo contínuo de posturas.",
       "price": "R$ 59,90",
-      "imageId": "class-vinyasa",
-      "tags": [
-        "Intermediário",
-        "Vinyasa"
-      ]
+      "imageUrl": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx5b2dhJTIwcG9zZXxlbnwwfHx8fDE3NTg3MDEzNDN8MA&ixlib=rb-4.1.0&q=80&w=1080"
     },
     {
       "id": 3,
       "title": "Meditação e Mindfulness",
       "description": "Aprenda técnicas de meditação para acalmar a mente, reduzir o estresse e cultivar a presença.",
       "price": "R$ 39,90",
-      "imageId": "class-meditation",
-      "tags": [
-        "Todos os Níveis",
-        "Meditação"
-      ]
+      "imageUrl": "https://images.unsplash.com/photo-1724166643555-9b0b16767057?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxtZWRpdGF0aW9uJTIwcGVhY2V8ZW58MHx8fHwxNzU4NzI1NzgzfDA&ixlib=rb-4.1.0&q=80&w=1080"
     }
   ],
   "cta": {
-    "title": "Pronto para começar sua jornada?",
-    "description": "Junte-se à nossa comunidade e descubra os benefícios transformadores do Yoga."
+    "title": "Pronto para Começar sua Jornada?",
+    "description": "Junte-se à nossa comunidade e descubra os benefícios transformadores do Yoga. Sua primeira aula pode ser o início de uma grande mudança."
   }
 }
-
-    

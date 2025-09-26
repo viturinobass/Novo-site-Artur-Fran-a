@@ -67,11 +67,6 @@ export default function HomePageContent() {
 
   if (!homePageData) return null;
 
-  const classes = homePageData.featuredClasses?.map(cls => ({
-    ...cls,
-    image: PlaceHolderImages.find(p => p.id === cls.imageId)
-  })) || [];
-
   return (
     <>
       {/* Hero Section */}
@@ -153,7 +148,7 @@ export default function HomePageContent() {
       )}
 
        {/* Featured Classes Section */}
-       {classes.length > 0 && homePageData.classes && (
+       {homePageData.featuredClasses && homePageData.featuredClasses.length > 0 && homePageData.classes && (
           <section id="aulas" className="w-full py-16 lg:py-24 bg-card overflow-hidden">
             <div className="container mx-auto text-center px-4">
               <div className="animate-fade-in-up">
@@ -163,17 +158,16 @@ export default function HomePageContent() {
                   </p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {classes.map((cls, index) => (
+                {homePageData.featuredClasses.map((cls, index) => (
                   <div key={cls.id} className="animate-fade-in-up" style={{ animationDelay: `${index * 150}ms` }}>
                     <Card className="text-left overflow-hidden transition-transform duration-300 hover:scale-105 hover:shadow-xl h-full flex flex-col">
-                        {cls.image && cls.image.imageUrl && (
+                        {cls.imageUrl && (
                         <Image
-                            src={cls.image.imageUrl}
-                            alt={cls.image.description}
+                            src={cls.imageUrl}
+                            alt={cls.title}
                             width={600}
                             height={400}
                             className="w-full h-48 object-cover"
-                            data-ai-hint={cls.image.imageHint}
                         />
                         )}
                         <CardHeader>
@@ -192,7 +186,7 @@ export default function HomePageContent() {
                   </div>
                 ))}
               </div>
-              <Button asChild size="lg" variant="outline" className="mt-12 animate-fade-in-up" style={{ animationDelay: `${classes.length * 150}ms`}}>
+              <Button asChild size="lg" variant="outline" className="mt-12 animate-fade-in-up" style={{ animationDelay: `${(homePageData.featuredClasses.length || 0) * 150}ms`}}>
                 <Link href="/classes">Ver todas as aulas</Link>
               </Button>
             </div>

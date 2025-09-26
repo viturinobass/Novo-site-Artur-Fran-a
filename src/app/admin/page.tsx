@@ -12,7 +12,6 @@ import { getHomePageContent, updateHomePageContent } from '@/ai/flows/content-ed
 import { HomePage } from '@/lib/entities';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function AdminPage() {
   const [content, setContent] = useState<HomePage | null>(null);
@@ -70,6 +69,26 @@ export default function AdminPage() {
     }
   
     setContent(newContent);
+  };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
+    if (!content || !e.target.files || e.target.files.length === 0) return;
+
+    const file = e.target.files[0];
+    const reader = new FileReader();
+
+    reader.onloadend = () => {
+      const base64String = reader.result as string;
+      
+      let newContent = { ...content };
+      const newFeaturedClasses = [...(newContent.featuredClasses || [])];
+      newFeaturedClasses[index] = { ...newFeaturedClasses[index], imageUrl: base64String };
+      newContent.featuredClasses = newFeaturedClasses;
+      
+      setContent(newContent);
+    };
+
+    reader.readAsDataURL(file);
   };
   
   
@@ -275,26 +294,26 @@ export default function AdminPage() {
             <CardHeader><CardTitle>Aulas em Destaque</CardTitle></CardHeader>
             <CardContent className="space-y-6">
                 {content.featuredClasses?.map((cls, index) => {
-                    const image = PlaceHolderImages.find(p => p.id === cls.imageId);
                     return (
                         <div key={cls.id} className="space-y-4 p-4 border rounded-md">
                             <h3 className="font-semibold">Aula #{index + 1}</h3>
-                            {image && (
-                                <div className='relative w-full h-48'>
-                                <Image
-                                    src={image.imageUrl}
-                                    alt={image.description}
-                                    fill
-                                    className="object-cover rounded-md"
-                                    data-ai-hint={image.imageHint}
-                                />
-                                </div>
-                            )}
-                            <div>
-                                <Label>ID da Imagem</Label>
+                            <div className="space-y-2">
+                                <Label>Imagem da Aula</Label>
+                                {cls.imageUrl && (
+                                    <div className='relative w-full h-48'>
+                                    <Image
+                                        src={cls.imageUrl}
+                                        alt={`Imagem para ${cls.title}`}
+                                        fill
+                                        className="object-cover rounded-md border"
+                                    />
+                                    </div>
+                                )}
                                 <Input
-                                    value={cls.imageId}
-                                    onChange={(e) => handleInputChange(e, 'featuredClasses', index, 'imageId')}
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => handleImageUpload(e, index)}
+                                    className="file:text-primary-foreground file:bg-primary"
                                 />
                             </div>
                             <div>

@@ -83,7 +83,7 @@ export interface HomePage {
         title: string;
         description: string;
         price: string;
-        imageId: string;
+        imageUrl: string;
     }[];
     cta?: {
         title: string;

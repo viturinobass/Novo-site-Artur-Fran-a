@@ -48,7 +48,7 @@ const HomePageSchema = z.object({
       title: z.string(),
       description: z.string(),
       price: z.string(),
-      imageId: z.string(),
+      imageUrl: z.string(),
     })
   ).optional(),
     cta: z.object({

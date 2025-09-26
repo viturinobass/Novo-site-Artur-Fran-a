@@ -97,7 +97,7 @@ export function Header() {
             </div>
           </SheetContent>
         </Sheet>
-        <div className="flex flex-1 items-center justify-between space-x-2 md:justify-end">
+        <div className="flex flex-1 items-center justify-between space-x-2 md:justify-end pr-4">
           <div className="flex-1 md:flex-grow-0 md:hidden">
              <Link href="/">
                 <Logo />

@@ -229,7 +229,7 @@ export default function HomePageContent() {
                 {homePageData.cta.description}
               </p>
               <div className="flex justify-center gap-4">
-                <Button asChild size="lg" variant="outline" className="border-background text-background hover:bg-background/10 hover:text-background">
+                <Button asChild size="lg" variant="outline" className="border-primary-foreground/50 text-primary-foreground hover:bg-primary-foreground/10">
                     <Link href="/contact">Entre em Contato</Link>
                 </Button>
               </div>

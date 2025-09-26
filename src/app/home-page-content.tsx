@@ -6,7 +6,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Heart, Sparkles, Wind } from 'lucide-react';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getHomePageContent } from '@/ai/flows/content-editor-flow';
@@ -14,8 +13,6 @@ import { HomePage } from '@/lib/entities';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
-
-const aboutImage = PlaceHolderImages.find(p => p.id === "teacher-portrait");
 
 const benefitIcons: { [key: string]: React.ElementType } = {
   'Vida e amor': Wind,
@@ -132,14 +129,14 @@ export default function HomePageContent() {
                 </Button>
             </div>
             <div className="order-1 md:order-2 flex justify-center animate-fade-in-up" style={{ animationDelay: '150ms' }}>
-                {aboutImage && (
+                {homePageData.about.aboutImageUrl && (
                 <Image
-                    src={aboutImage.imageUrl}
-                    alt={aboutImage.description}
+                    src={homePageData.about.aboutImageUrl}
+                    alt="Foto da Professora"
                     width={400}
                     height={400}
                     className="rounded-full aspect-square object-cover shadow-lg"
-                    data-ai-hint={aboutImage.imageHint}
+                    data-ai-hint="woman smiling"
                 />
                 )}
             </div>
@@ -162,13 +159,14 @@ export default function HomePageContent() {
                   <div key={cls.id} className="animate-fade-in-up" style={{ animationDelay: `${index * 150}ms` }}>
                     <Card className="text-left overflow-hidden transition-transform duration-300 hover:scale-105 hover:shadow-xl h-full flex flex-col">
                         {cls.imageUrl && (
-                        <Image
-                            src={cls.imageUrl}
-                            alt={cls.title}
-                            width={600}
-                            height={400}
-                            className="w-full h-48 object-cover"
-                        />
+                        <div className="relative w-full h-48">
+                            <Image
+                                src={cls.imageUrl}
+                                alt={cls.title}
+                                fill
+                                className="object-cover"
+                            />
+                        </div>
                         )}
                         <CardHeader>
                         <CardTitle>{cls.title}</CardTitle>

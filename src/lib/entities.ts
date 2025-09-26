@@ -74,6 +74,7 @@ export interface HomePage {
         description: string;
         closing: string;
         cta: string;
+        aboutImageUrl?: string;
     };
     classes?: {
         title: string;

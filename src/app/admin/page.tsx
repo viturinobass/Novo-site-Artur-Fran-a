@@ -51,11 +51,11 @@ export default function AdminPage() {
     const { name, value } = e.target;
     let newContent = { ...content };
   
-    if (section === 'about') {
-      newContent.about = { ...newContent.about!, [name]: value };
-    } else if (section === 'classes') {
+    if (section === 'about' && newContent.about) {
+      newContent.about = { ...newContent.about, [name]: value };
+    } else if (section === 'classes' && newContent.classes) {
       newContent.classes = { ...newContent.classes!, [name]: value };
-    } else if (section === 'cta') {
+    } else if (section === 'cta' && newContent.cta) {
         newContent.cta = { ...newContent.cta!, [name]: value };
     } else if (index !== undefined && field && (section === 'benefits' || section === 'testimonials' || section === 'featuredClasses')) {
         const sectionArray = newContent[section] as any[];
@@ -71,39 +71,19 @@ export default function AdminPage() {
     setContent(newContent);
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
-    if (!content || !e.target.files || e.target.files.length === 0) return;
-
+  const handleImageUpload = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setImageUrl: (url: string) => void
+  ) => {
+    if (!e.target.files || e.target.files.length === 0) return;
     const file = e.target.files[0];
     const reader = new FileReader();
-
     reader.onloadend = () => {
-      const base64String = reader.result as string;
-      
-      let newContent = { ...content };
-      const newFeaturedClasses = [...(newContent.featuredClasses || [])];
-      newFeaturedClasses[index] = { ...newFeaturedClasses[index], imageUrl: base64String };
-      newContent.featuredClasses = newFeaturedClasses;
-      
-      setContent(newContent);
+      setImageUrl(reader.result as string);
     };
-
     reader.readAsDataURL(file);
   };
 
-  const handleHeroImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!content || !e.target.files || e.target.files.length === 0) return;
-
-    const file = e.target.files[0];
-    const reader = new FileReader();
-
-    reader.onloadend = () => {
-      const base64String = reader.result as string;
-      setContent({ ...content, heroImageUrl: base64String });
-    };
-
-    reader.readAsDataURL(file);
-  };
   
   
   const handleSave = async () => {
@@ -194,7 +174,7 @@ export default function AdminPage() {
                 <Input
                     type="file"
                     accept="image/*"
-                    onChange={handleHeroImageUpload}
+                    onChange={(e) => handleImageUpload(e, (url) => setContent(c => c ? {...c, heroImageUrl: url} : null))}
                     className="file:text-primary-foreground file:bg-primary"
                 />
             </div>
@@ -238,6 +218,25 @@ export default function AdminPage() {
                         name="cta"
                         value={content.about?.cta || ''}
                         onChange={(e) => handleInputChange(e, 'about')}
+                    />
+                </div>
+                 <div className="space-y-2">
+                    <Label>Foto da Professora</Label>
+                    {content.about?.aboutImageUrl && (
+                        <div className='relative w-48 h-48'>
+                        <Image
+                            src={content.about.aboutImageUrl}
+                            alt="Foto atual da professora"
+                            fill
+                            className="object-cover rounded-full border"
+                        />
+                        </div>
+                    )}
+                    <Input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleImageUpload(e, (url) => setContent(c => c && c.about ? {...c, about: {...c.about, aboutImageUrl: url}} : null))}
+                        className="file:text-primary-foreground file:bg-primary"
                     />
                 </div>
             </CardContent>
@@ -345,7 +344,12 @@ export default function AdminPage() {
                                 <Input
                                     type="file"
                                     accept="image/*"
-                                    onChange={(e) => handleImageUpload(e, index)}
+                                    onChange={(e) => handleImageUpload(e, (url) => {
+                                        if (!content || !content.featuredClasses) return;
+                                        const newClasses = [...content.featuredClasses];
+                                        newClasses[index] = { ...newClasses[index], imageUrl: url };
+                                        setContent({ ...content, featuredClasses: newClasses });
+                                    })}
                                     className="file:text-primary-foreground file:bg-primary"
                                 />
                             </div>

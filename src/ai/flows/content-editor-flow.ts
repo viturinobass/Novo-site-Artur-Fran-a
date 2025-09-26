@@ -38,6 +38,7 @@ const HomePageSchema = z.object({
       description: z.string(),
       closing: z.string(),
       cta: z.string(),
+      aboutImageUrl: z.string().optional(),
   }).optional(),
   classes: z.object({
     title: z.string(),
